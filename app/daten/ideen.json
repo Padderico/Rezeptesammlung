@@ -111,6 +111,28 @@
    "i:lecso-paprika-tomaten-gemuese-mit-reis",
    "i:krautkrapfen-mit-sauerkraut-und-bergkaese",
    "i:gefuellte-conchiglioni-mit-ricotta-und-spinat"
+  ],
+  "2026-11-30": [
+   "i:paprikahuhn-mit-butternockerl",
+   "i:schweinefleisch-suess-sauer-mit-paprika-und-reis",
+   "i:lasagne-suppe-mit-rinderhack-und-mozzarella",
+   "i:haehnchen-kuerbis-curry-mit-reis",
+   "i:hackbaellchen-pasta-in-schwedischer-rahmsosse",
+   "i:spaetzle-auflauf-mit-schinken-brokkoli-und-kaese",
+   "i:rindfleisch-eintopf-mit-kartoffeln-und-spaetzle",
+   "i:lachs-tagliatelle-mit-brokkoli-in-sahnesosse",
+   "i:milde-lachs-ramen-mit-mais-und-spinat",
+   "i:seelachs-spaetzle-pfanne-mit-erbsen-in-rahm",
+   "i:kaese-maultaschen-in-tomaten-sahne-sosse",
+   "i:kuerbis-ricotta-cannelloni",
+   "i:ricotta-ravioli-in-butter-mit-erbsen-und-parmesan",
+   "i:gemuese-gyoza-mit-mildem-sojadip-und-reis",
+   "i:rigatoni-in-karotten-frischkaese-sosse",
+   "i:pilz-lasagne-mit-bechamel-und-mozzarella",
+   "i:gemuese-empanadas-mit-kaese-und-joghurt-dip",
+   "i:zwiebelkuchen-vom-blech-mit-feldsalat",
+   "i:germknoedel-mit-vanillesosse",
+   "i:arancini-mit-tomatensosse-aus-dem-ofen"
   ]
  },
  "ideas": [
@@ -3103,6 +3125,260 @@
    ],
    "min": 50,
    "art": "nudel"
+  },
+  {
+   "id": "paprikahuhn-mit-butternockerl",
+   "t": "Paprikahuhn mit Butternockerl",
+   "d": "Hähnchen in mild-sämiger Paprika-Sahne-Soße, dazu weiche Nockerl aus der Pfanne.",
+   "tags": [
+    "Fleisch",
+    "Pfanne",
+    "Ungarisch"
+   ],
+   "min": 50,
+   "art": "huhn"
+  },
+  {
+   "id": "schweinefleisch-suess-sauer-mit-paprika-und-reis",
+   "t": "Schweinefleisch süß-sauer mit Paprika und Reis",
+   "d": "Zarte Schweinestreifen mit Paprika und Karotte in fruchtig-milder Soße.",
+   "tags": [
+    "Fleisch",
+    "Pfanne",
+    "Asiatisch"
+   ],
+   "min": 35,
+   "art": "rind"
+  },
+  {
+   "id": "lasagne-suppe-mit-rinderhack-und-mozzarella",
+   "t": "Lasagne-Suppe mit Rinderhack und Mozzarella",
+   "d": "Alles, was Lasagne lecker macht, als cremiger Eintopf mit Nudelplatten-Stücken.",
+   "tags": [
+    "Fleisch",
+    "Suppe",
+    "One-Pot",
+    "Thermomix",
+    "Italienisch"
+   ],
+   "min": 40,
+   "art": "tomate"
+  },
+  {
+   "id": "haehnchen-kuerbis-curry-mit-reis",
+   "t": "Hähnchen-Kürbis-Curry mit Reis",
+   "d": "Mildes Curry mit Hokkaido und Hähnchen, sanft mit Sahne abgerundet.",
+   "tags": [
+    "Fleisch",
+    "Thermomix",
+    "Varoma",
+    "Asiatisch"
+   ],
+   "min": 40,
+   "art": "huhn"
+  },
+  {
+   "id": "hackbaellchen-pasta-in-schwedischer-rahmsosse",
+   "t": "Hackbällchen-Pasta in schwedischer Rahmsoße",
+   "d": "Kleine Hackbällchen und Bandnudeln in heller Rahmsoße, dazu Preiselbeeren.",
+   "tags": [
+    "Fleisch",
+    "Pasta",
+    "Pfanne",
+    "Skandinavisch"
+   ],
+   "min": 35,
+   "art": "nudel"
+  },
+  {
+   "id": "spaetzle-auflauf-mit-schinken-brokkoli-und-kaese",
+   "t": "Spätzle-Auflauf mit Schinken, Brokkoli und Käse",
+   "d": "Spätzle, Kochschinken und Brokkoli in Käsesahne, goldbraun überbacken.",
+   "tags": [
+    "Fleisch",
+    "Auflauf",
+    "Ofen",
+    "Schwäbisch"
+   ],
+   "min": 45,
+   "art": "auflauf"
+  },
+  {
+   "id": "rindfleisch-eintopf-mit-kartoffeln-und-spaetzle",
+   "t": "Rindfleisch-Eintopf mit Kartoffeln und Spätzle",
+   "d": "Schwäbischer Eintopf mit zartem Rindfleisch, Kartoffeln, Spätzle und Karotten.",
+   "tags": [
+    "Fleisch",
+    "Suppe",
+    "Schwäbisch",
+    "Vorkochen"
+   ],
+   "min": 120,
+   "art": "rind"
+  },
+  {
+   "id": "lachs-tagliatelle-mit-brokkoli-in-sahnesosse",
+   "t": "Lachs-Tagliatelle mit Brokkoli in Sahnesoße",
+   "d": "Bandnudeln mit zartem Lachs und Brokkoli aus dem Varoma in heller Sahnesoße.",
+   "tags": [
+    "Fisch",
+    "Pasta",
+    "Thermomix",
+    "Varoma",
+    "Italienisch"
+   ],
+   "min": 35,
+   "art": "fisch"
+  },
+  {
+   "id": "milde-lachs-ramen-mit-mais-und-spinat",
+   "t": "Milde Lachs-Ramen mit Mais und Spinat",
+   "d": "Wärmende Nudelsuppe mit gegartem Lachs, Mais, Spinat und milder Brühe.",
+   "tags": [
+    "Fisch",
+    "Suppe",
+    "Japanisch"
+   ],
+   "min": 35,
+   "art": "suppe"
+  },
+  {
+   "id": "seelachs-spaetzle-pfanne-mit-erbsen-in-rahm",
+   "t": "Seelachs-Spätzle-Pfanne mit Erbsen in Rahm",
+   "d": "Seelachswürfel, Spätzle und Erbsen in heller Rahmsoße aus einer Pfanne.",
+   "tags": [
+    "Fisch",
+    "Pfanne",
+    "One-Pot",
+    "Schwäbisch"
+   ],
+   "min": 30,
+   "art": "fisch"
+  },
+  {
+   "id": "kaese-maultaschen-in-tomaten-sahne-sosse",
+   "t": "Käse-Maultaschen in Tomaten-Sahne-Soße",
+   "d": "Vegetarische Maultaschen in cremiger Mutti-Tomatensoße mit Zucchini.",
+   "tags": [
+    "Vegetarisch",
+    "Pfanne",
+    "Schwäbisch"
+   ],
+   "min": 25,
+   "art": "nudel"
+  },
+  {
+   "id": "kuerbis-ricotta-cannelloni",
+   "t": "Kürbis-Ricotta-Cannelloni",
+   "d": "Nudelröhren mit Kürbis-Ricotta-Füllung, in Tomatensoße mit Käse überbacken.",
+   "tags": [
+    "Vegetarisch",
+    "Ofen",
+    "Italienisch"
+   ],
+   "min": 60,
+   "art": "kuerbis"
+  },
+  {
+   "id": "ricotta-ravioli-in-butter-mit-erbsen-und-parmesan",
+   "t": "Ricotta-Ravioli in Butter mit Erbsen und Parmesan",
+   "d": "Zarte Ravioli in heller Butter-Sahne mit Erbsen und frisch geriebenem Parmesan.",
+   "tags": [
+    "Vegetarisch",
+    "Pasta",
+    "Pfanne",
+    "Italienisch"
+   ],
+   "min": 20,
+   "art": "nudel"
+  },
+  {
+   "id": "gemuese-gyoza-mit-mildem-sojadip-und-reis",
+   "t": "Gemüse-Gyoza mit mildem Sojadip und Reis",
+   "d": "Teigtaschen mit Gemüsefüllung, knusprig gebraten und weich gedämpft.",
+   "tags": [
+    "Vegetarisch",
+    "Pfanne",
+    "Japanisch"
+   ],
+   "min": 30,
+   "art": "gemuese"
+  },
+  {
+   "id": "rigatoni-in-karotten-frischkaese-sosse",
+   "t": "Rigatoni in Karotten-Frischkäse-Soße",
+   "d": "Samtige Soße aus Karotten und Frischkäse, mild und leicht süßlich.",
+   "tags": [
+    "Vegetarisch",
+    "Pasta",
+    "Thermomix",
+    "One-Pot"
+   ],
+   "min": 30,
+   "art": "nudel"
+  },
+  {
+   "id": "pilz-lasagne-mit-bechamel-und-mozzarella",
+   "t": "Pilz-Lasagne mit Béchamel und Mozzarella",
+   "d": "Schichten aus Champignons, heller Soße und Nudelplatten, goldbraun gebacken.",
+   "tags": [
+    "Vegetarisch",
+    "Ofen",
+    "Italienisch",
+    "Vorkochen"
+   ],
+   "min": 75,
+   "art": "pilz"
+  },
+  {
+   "id": "gemuese-empanadas-mit-kaese-und-joghurt-dip",
+   "t": "Gemüse-Empanadas mit Käse und Joghurt-Dip",
+   "d": "Goldene Teigtaschen mit Mais, Paprika und Käse, dazu ein milder Dip.",
+   "tags": [
+    "Vegetarisch",
+    "Ofen",
+    "Südamerikanisch"
+   ],
+   "min": 60,
+   "art": "gemuese"
+  },
+  {
+   "id": "zwiebelkuchen-vom-blech-mit-feldsalat",
+   "t": "Zwiebelkuchen vom Blech mit Feldsalat",
+   "d": "Herbstklassiker mit mild gedünsteten Zwiebeln auf Hefeteig, ohne Speck.",
+   "tags": [
+    "Vegetarisch",
+    "Ofen",
+    "Badisch"
+   ],
+   "min": 90,
+   "art": "brot"
+  },
+  {
+   "id": "germknoedel-mit-vanillesosse",
+   "t": "Germknödel mit Vanillesoße",
+   "d": "Fluffige Hefeknödel aus dem Varoma mit Pflaumenmus und Vanillesoße.",
+   "tags": [
+    "Vegetarisch",
+    "Varoma",
+    "Thermomix",
+    "Süß",
+    "Österreichisch"
+   ],
+   "min": 90,
+   "art": "suess"
+  },
+  {
+   "id": "arancini-mit-tomatensosse-aus-dem-ofen",
+   "t": "Arancini mit Tomatensoße aus dem Ofen",
+   "d": "Knusprige Risottobällchen mit Mozzarella-Kern, im Ofen gebacken.",
+   "tags": [
+    "Vegetarisch",
+    "Ofen",
+    "Italienisch"
+   ],
+   "min": 70,
+   "art": "reis"
   }
  ]
 }
