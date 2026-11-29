@@ -1,0 +1,23 @@
+{
+ "week": "kw49-2026",
+ "updates": [
+  {
+   "id": "1129-2324",
+   "at": "2026-11-29T23:24+01:00",
+   "changes": [
+    "Montag Mittag: Grießbrei mit Apfel-Zimt-Kompott statt Kürbissuppe aus dem Gefrierschrank",
+    "Mittwoch Mittag: Kürbissuppe aus dem Gefrierschrank statt Grießbrei mit Apfel-Zimt-Kompott"
+   ],
+   "add": [
+    {
+     "n": "Brot",
+     "q": "1 Bauernbrot, ca. 500 g, für Di + 1 kleines Bauernbrot, ca. 250 g, frisch am Mi + 1 Bauernbrot, ca. 400 g, frisch am Fr",
+     "neu": false
+    }
+   ],
+   "remove": [],
+   "url": "https://padderico.github.io/Rezeptesammlung/einkauf/kw49-2026-nachkauf-1129-2324.html",
+   "bring": "https://api.getbring.com/rest/bringrecipes/deeplink?url=https%3A%2F%2Fpadderico.github.io%2FRezeptesammlung%2Feinkauf%2Fkw49-2026-nachkauf-1129-2324.html&source=web&baseQuantity=1&requestedQuantity=1"
+  }
+ ]
+}
