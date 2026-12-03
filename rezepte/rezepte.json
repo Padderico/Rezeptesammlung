@@ -152,6 +152,28 @@
   "current": false
  },
  {
+  "slug": "fleischkuechle-nach-eurem-familienrezept-mit-kartoffel-karotten-stampf",
+  "first": "KW 50/2026",
+  "title": "Fleischküchle nach eurem Familienrezept mit Kartoffel-Karotten-Stampf",
+  "tags": [
+   "Fleisch",
+   "Kartoffel",
+   "Pfanne",
+   "Ofen",
+   "Heißluftfritteuse",
+   "Thermomix",
+   "Varoma",
+   "Vorkochen",
+   "Einfrieren",
+   "Kinderliebling",
+   "Eisen"
+  ],
+  "total": 45,
+  "last": "KW 50/2026",
+  "extra": false,
+  "current": true
+ },
+ {
   "slug": "frikadellen-aus-der-heissluftfritteuse-mit-kartoffel-karotten-stampf",
   "first": "KW 46/2026",
   "title": "Frikadellen aus der Heißluftfritteuse mit Kartoffel-Karotten-Stampf",
@@ -167,7 +189,7 @@
   "total": 55,
   "last": "KW 50/2026",
   "extra": false,
-  "current": true
+  "current": false
  },
  {
   "slug": "frischkaese-gemuese-wraps",
@@ -298,12 +320,13 @@
    "Vegetarisch",
    "Thermomix",
    "Pfanne",
-   "Eisen"
+   "Eisen",
+   "Leicht"
   ],
-  "total": 50,
-  "last": "KW 48/2026",
+  "total": 55,
+  "last": "KW 50/2026",
   "extra": false,
-  "current": false
+  "current": true
  },
  {
   "slug": "haehnchen-suess-sauer-mit-ananas-paprika-und-reis",
@@ -583,7 +606,7 @@
   ],
   "total": 35,
   "last": "KW 50/2026",
-  "extra": false,
+  "extra": true,
   "current": true
  },
  {
