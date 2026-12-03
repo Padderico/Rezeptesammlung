@@ -757,7 +757,9 @@
     h += `<div class="card"><div class="spread"><h3>Zutaten</h3><div class="stepper"><button data-portion="-1" aria-label="Weniger">−</button><output>${perRecipe ? `${p}× Rezept` : `${p} Port.`}</output><button data-portion="1" aria-label="Mehr">+</button></div></div>`;
     if (p !== (r.base || 3)) h += `<p class="small muted">${perRecipe ? `Alle Mengen mal ${p}. Backform, Backzeit` : `Umgerechnet von ${r.base} Portionen. Garzeiten`} und die Füllmenge im Mixtopf (max. 2 l) im Blick behalten.</p>`;
     else if (r.servingsNote) h += `<p class="small muted">${esc(r.servingsNote)}</p>`;
-    h += `<ul class="checks ing">${r.ingredients.map((i, n) => checkRow(ing[n], `<span class="q">${esc(amount(i, k))}</span><span>${esc(i.n)}</span>`, `data-ing="${n}"`)).join("")}</ul></div>`;
+    h += `<ul class="checks ing">${r.ingredients.map((i, n) => checkRow(ing[n], `<span class="q">${esc(amount(i, k))}</span><span>${esc(i.n)}</span>`, `data-ing="${n}"`)).join("")}</ul>`;
+    if (!embedded) h += `<div class="rec-bring" id="rec-bring">${recBringHtml(ref, r, p)}</div>`;
+    h += `</div>`;
     h += `</div><div>`;
     h += notesTip(r.slug);
     if (r.prep && r.prep.length) h += `<div class="card"><h3>Vorbereiten</h3><ul class="checks">${r.prep.map((x, n) => { const ph = phaseOf(x); return checkRow(pre[n], `${ph.phase ? `<span class="phase">${esc(ph.phase)}</span> ` : ""}${annotate(r, ph.text, k).html}`, `data-prep="${n}"`); }).join("")}</ul></div>`;
@@ -771,7 +773,7 @@
     h += notesBox(r);
     h += rateBlock(r);
     if (!isOg || ogCooked(r.slug)) h += verlaufCard(r);
-    h += `<div class="links">${r.bring ? `<a class="btn small" href="${esc(r.bring)}">In Bring übernehmen</a>` : ""}${r.page ? `<a class="btn small ghost" href="${esc(r.page)}">Rezeptseite</a>` : ""}${nDone || Object.keys(ing).length || Object.keys(pre).length ? `<button class="btn small ghost" data-act="reset-recipe">Häkchen zurücksetzen</button>` : ""}</div>`;
+    h += `<div class="links">${r.page ? `<a class="btn small ghost" href="${esc(r.page)}">Rezeptseite</a>` : ""}${nDone || Object.keys(ing).length || Object.keys(pre).length ? `<button class="btn small ghost" data-act="reset-recipe">Häkchen zurücksetzen</button>` : ""}</div>`;
     h += `</div></div>`;
     view.innerHTML = h;
     view.dataset.ref = ref;
@@ -2520,8 +2522,8 @@
       const arts = (cfg.artikel || []).map((a) => ({ key: a.key, n: a.anzeige, vs: [...new Set([a.key, a.anzeige, ...(a.varianten || [])].map((x) => x.toLowerCase()))] }));
       const any = new Map();
       for (const a of arts) for (const v of a.vs) if (!any.has(v)) any.set(v, a);
-      return { arts, any, byKey: new Map(arts.map((a) => [a.key, a])) };
-    }).catch(() => { bnP = null; return { arts: [], any: new Map(), byKey: new Map() }; });
+      return { arts, any, byKey: new Map(arts.map((a) => [a.key, a])), nie: new Set((cfg.nie_einkaufen || []).map((x) => x.toLowerCase())) };
+    }).catch(() => { bnP = null; return { arts: [], any: new Map(), byKey: new Map(), nie: new Set() }; });
     return bnP;
   }
   /* Kategorien von Open Food Facts → Bring-Kachel (nur eindeutige; der Rest geht über den Produktnamen) */
@@ -2810,6 +2812,95 @@
       }
     } else if (e.key.length === 1) scanBuf = "";
   }, true);
+
+  /* ---------- Rezept → Bring (Knopf unter den Zutaten) ----------
+     Rezepte aus Plan und Sammlung haben eine feste Bring-Seite: Bring öffnet sie mit der gerade eingestellten Portionenzahl.
+     Für die OG-Rezepte (privat, ohne feste Seite) legt die App kurz eine versteckte Importseite an – nur die Zutaten,
+     als Titel „OG-Rezept Nr. …“ – und löscht sie wieder, sobald „Fertig“ getippt ist (spätestens nach einem Tag). */
+  const RB_HEAD = ["g", "kg", "ml", "l", "EL", "TL"];
+  const rbNum = (v) => { const w = Math.floor(v + 1e-9), f = Math.round((v - w) * 100) / 100, fr = { 0.5: "1/2", 0.25: "1/4", 0.75: "3/4" }[f];
+    return f && !fr ? String(Math.round(v * 100) / 100).replace(".", ",") : !fr ? String(w) : w ? `${w} ${fr}` : fr; };
+  async function recBringLines(r, k) {
+    const groups = new Map(), nie = (await bringNames()).nie || new Set();
+    for (const x of r.ingredients || []) {
+      if (x.v) continue;
+      let base = ekClean(String(x.n || "").split(/\s*[(,]/)[0]).replace(/^(etwas|evtl\.?|ca\.?|einige|ein paar)\s+/i, "");
+      if (!base) continue;
+      const parts = x.a == null ? base.split(/\s+und\s+/) : [base];
+      for (const part0 of parts) {
+        const part = part0.split(/\s+oder\s+/)[0].trim();
+        if (!part || nie.has(part.toLowerCase())) continue; // Wasser kauft man nicht
+        const key = (await resolveName(part)).key || part;
+        if (!groups.has(key)) groups.set(key, []);
+        if (x.a != null) groups.get(key).push({ a: scaleVal(x.a, x.u, k), a2: x.a2 != null ? scaleVal(x.a2, x.u, k) : null, u: x.u || "" });
+      }
+    }
+    return [...groups].map(([key, es]) => {
+      if (!es.length) return key;
+      const same = es.every((e) => e.u === es[0].u && e.a2 == null);
+      if (same && RB_HEAD.includes(es[0].u)) return `${rbNum(es.reduce((s2, e) => s2 + e.a, 0))} ${es[0].u} ${key}`;
+      if (same && !es[0].u) return `${rbNum(es.reduce((s2, e) => s2 + e.a, 0))} ${key}`;
+      return `${key} (${es.map((e) => `${rbNum(e.a)}${e.a2 != null ? "–" + rbNum(e.a2) : ""}${e.u ? " " + e.u : ""}`).join(" + ")})`;
+    });
+  }
+  const rbLink = (r, p) => r.bring.replace(/requestedQuantity=[\d.]+/, `requestedQuantity=${p}`);
+  function recBringHtml(ref, r, p) {
+    const perRecipe = r.unit === "Rezept", what = perRecipe ? (p > 1 ? `${p}× die Rezeptmenge` : "die Rezeptmenge") : `${p} Portionen`;
+    if (r.bring) return `<a class="btn primary rb-btn" href="${esc(rbLink(r, p))}" target="_blank" rel="noopener">${ICON_CART} In Bring übernehmen</a>
+      <p class="small muted">Öffnet Bring mit allen Zutaten für ${what}. Dort auswählen, was fehlt, und bestätigen.</p>`;
+    const B = S.recBring;
+    if (B && B.ref === ref && B.p === p) {
+      if (B.status === "wait") return `<div class="rb-wait"><span class="rb-dot" aria-hidden="true"></span><div><b>Wird für Bring vorbereitet …</b><p class="small muted">Meist 1–2 Minuten. Du kannst solange hier bleiben oder weiterblättern.</p></div></div>
+        <button class="btn ghost small" data-act="rb-cancel">Abbrechen</button>`;
+      return `<a class="btn primary rb-btn" href="${esc(ekDeeplink(B.url))}" target="_blank" rel="noopener">${ICON_CART} In Bring öffnen</a>
+        <p class="small muted">${B.status === "slow" ? "Die Importseite braucht länger als sonst – meist klappt es trotzdem. " : ""}Bring zeigt alle Zutaten für ${what}. Danach hier auf „Fertig“ tippen.</p>
+        <button class="btn ghost small" data-act="rb-done">Fertig</button>`;
+    }
+    return `<button class="btn primary rb-btn" data-act="rb-start">${ICON_CART} In Bring übernehmen</button>
+      <p class="small muted">Für dieses Rezept legt die App kurz eine versteckte Importseite an – nur die Zutaten für ${what}, ohne Namen. Das dauert 1–2 Minuten.</p>`;
+  }
+  async function rbDraw() {
+    const box = $("#rec-bring"), ref = $("#view").dataset.ref;
+    if (!box || !ref) return;
+    const r = await getRecipe(ref).catch(() => null);
+    if (r) { box.innerHTML = recBringHtml(ref, r, portions(ref, r)); scolAll(); }
+  }
+  function rbDrop() {
+    const B = S.recBring; S.recBring = null; save();
+    if (B && B.path && B.sha && ghToken()) gh("DELETE", `/contents/${B.path}`, { message: "Rezept für Bring: Importseite entfernt", sha: B.sha }).catch(() => {});
+  }
+  async function rbStart(ref, btn) {
+    if (!ghToken()) { tokenSheet("Für den Bring-Import braucht dieses Gerät einmalig den GitHub-Schlüssel."); return; }
+    const r = await getRecipe(ref), p = portions(ref, r), k = p / (r.base || 3);
+    const lines = await recBringLines(r, k);
+    if (!lines.length) { toast("Keine Zutaten für Bring gefunden"); return; }
+    if (S.recBring) rbDrop();
+    const rid = Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => "abcdefghijkmnpqrstuvwxyz23456789"[b % 32]).join("");
+    const path = `liste/${rid}.html`, url = SITE_URL + path;
+    const title = ref.startsWith("og:") ? `OG-Rezept Nr. ${r.nr}` : ekClean(r.title);
+    if (btn) btn.disabled = true;
+    try {
+      const res = await gh("PUT", `/contents/${path}`, { message: `Rezept für Bring (${lines.length} Zutaten)`, content: b64e(ekPage(lines, title, url)) });
+      S.recBring = { ref, p, path, url, sha: res && res.content ? res.content.sha : "", at: Date.now(), status: "wait" };
+      save(); rbDraw(); setTimeout(rbPoll, 20000);
+    } catch (e) {
+      if (btn) btn.disabled = false;
+      if (e.code === "auth") tokenSheet(e.message); else toast(e.code === "offline" ? "Gerade kein Netz – bitte gleich nochmal" : `Hat nicht geklappt: ${e.message}`);
+    }
+  }
+  let rbPollT = null;
+  async function rbPoll() {
+    clearTimeout(rbPollT);
+    const B = S.recBring;
+    if (!B || B.status !== "wait") return;
+    let ok = false;
+    try { ok = (await fetch(new URL(`../${B.path}?t=${Date.now()}`, location.href), { method: "HEAD", cache: "no-store" })).ok; } catch (e) { ok = false; }
+    const B2 = S.recBring;
+    if (!B2 || B2.path !== B.path || B2.status !== "wait") return;
+    if (ok) { B2.status = "ready"; save(); rbDraw(); buzz([15, 60, 15]); toast("Das Rezept ist bereit für Bring"); return; }
+    if (Date.now() - B2.at > 8 * 60000) { B2.status = "slow"; save(); rbDraw(); return; }
+    rbPollT = setTimeout(rbPoll, 8000);
+  }
 
   /* Bring: versteckte Importseite anlegen, warten bis sie online ist, dann per Deeplink öffnen */
   function ekLines(items) {
@@ -3823,6 +3914,9 @@ await new Function("return (async () => {\\n" + code + "\\n})()")();
       }
       case "ek-code": ekCodeSheet(); break;
       case "ek-save": ekSave(); break;
+      case "rb-start": rbStart(view.dataset.ref, el).catch((e) => toast(e.message)); break;
+      case "rb-cancel": rbDrop(); rbDraw(); toast("Abgebrochen"); break;
+      case "rb-done": rbDrop(); rbDraw(); toast("Prima – ist in Bring"); break;
       case "km-start": kmInvStart(); break;
       case "km-apply": kmApplySheet(); break;
       case "km-replace": kmApply("replace"); break;
@@ -4004,6 +4098,7 @@ await new Function("return (async () => {\\n" + code + "\\n})()")();
   ablageP.then(() => syncKammer(true)).then((ch) => { if (ch) kmRefresh(); });
   ablageP.then(() => syncVorrat(true)).then((ch) => { if (ch) vrRefresh(); });
   if (S.einkauf && S.einkauf.bring && S.einkauf.bring.status === "wait") setTimeout(ekPoll, 3000);
+  if (S.recBring) { if (Date.now() - S.recBring.at > 86400000) ablageP.then(rbDrop); else if (S.recBring.status === "wait") setTimeout(rbPoll, 3000); }
   ablageP.then(() => setTimeout(syncLog, 5000));
   ablageP.then(() => syncVerlauf()).then((ch) => { if (ch) softIfIdle(); });
   ablageP.then(() => { if (ablage.privat) softIfIdle(); });

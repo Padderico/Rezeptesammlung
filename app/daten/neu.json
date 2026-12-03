@@ -2,6 +2,14 @@
  "info": "Was ist neu im Kochbuddy. Die App zeigt den neuesten Eintrag einmal als kurze Tour (mit „Zeigen“ springt sie an die Stelle). Bei jeder Änderung an der App einen Eintrag ergänzen, neueste zuerst. {kind} = Name des Kindes auf dem Gerät. ziel = Ansicht (#/…, @rezept = Hauptgericht von heute), zeige = Stelle in der Ansicht. Keine Namen der Familie.",
  "items": [
   {
+   "id": "2026-12-03",
+   "datum": "03.12.2026",
+   "titel": "Neu im Kochbuddy",
+   "schritte": [
+    { "ico": "cart", "t": "Zutaten direkt in Bring", "x": "Im Rezept steht jetzt mittig unter den Zutaten der Knopf „In Bring übernehmen“. Bring öffnet sich mit allen Zutaten für die eingestellte Portionenzahl – dort auswählen, was fehlt, und bestätigen. Bei den OG-Rezepten dauert die Vorbereitung 1–2 Minuten.", "ziel": "@rezept", "zeige": "#rec-bring" }
+   ]
+  },
+  {
    "id": "2026-11-27",
    "datum": "27.11.2026",
    "titel": "Neu im Kochbuddy",

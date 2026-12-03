@@ -1132,3 +1132,13 @@ a.agp-go:active { transform: scale(.98); }
 .og-page.zoom { place-items: start; max-height: 72vh; cursor: zoom-out; }
 .og-page.zoom img { width: 230%; max-width: none; }
 @media (prefers-reduced-motion: reduce) { .og-tm .sw, .og-tm .sw::after { transition: none; } }
+
+/* Rezept → Bring: Knopf mittig unter den Zutaten */
+.rec-bring { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line-2); text-align: center; }
+.rec-bring .rb-btn { width: 100%; justify-content: center; }
+.rec-bring > p { margin: 8px 6px 0; }
+.rec-bring > .btn.ghost { margin-top: 10px; }
+.rb-wait { display: flex; gap: 12px; align-items: flex-start; text-align: left; padding: 4px 2px; }
+.rb-wait p { margin: 4px 0 0; }
+.rb-dot { flex: none; width: 12px; height: 12px; margin-top: 5px; border-radius: 50%; background: var(--pumpkin); animation: ekpulse 1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .rb-dot { animation: none; } }
