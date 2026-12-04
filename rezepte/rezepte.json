@@ -109,6 +109,21 @@
   "current": false
  },
  {
+  "slug": "fischstaebchen-aus-der-heissluftfritteuse-mit-kartoffelbrei-und-erbsen",
+  "first": "KW 50/2026",
+  "title": "Fischstäbchen aus der Heißluftfritteuse mit Kartoffelbrei & Erbsen",
+  "tags": [
+   "Fisch",
+   "Heißluftfritteuse",
+   "Thermomix",
+   "Kartoffel"
+  ],
+  "total": 45,
+  "last": "KW 50/2026",
+  "extra": true,
+  "current": true
+ },
+ {
   "slug": "fischstaebchen-aus-der-heissluftfritteuse-mit-kartoffelpueree-und-erbsen",
   "first": "KW 47/2026",
   "title": "Fischstäbchen aus der Heißluftfritteuse mit Kartoffelpüree & Erbsen",
@@ -121,7 +136,7 @@
   "total": 45,
   "last": "KW 50/2026",
   "extra": true,
-  "current": true
+  "current": false
  },
  {
   "slug": "flammkuchen-mit-lauch-und-zwiebeln",
@@ -152,9 +167,9 @@
   "current": false
  },
  {
-  "slug": "fleischkuechle-nach-eurem-familienrezept-mit-kartoffel-karotten-stampf",
+  "slug": "fleischkuechle-nach-eurem-familienrezept-mit-kartoffelbrei-und-butter-karotten",
   "first": "KW 50/2026",
-  "title": "Fleischküchle nach eurem Familienrezept mit Kartoffel-Karotten-Stampf",
+  "title": "Fleischküchle nach eurem Familienrezept mit Kartoffelbrei und Butter-Karotten",
   "tags": [
    "Fleisch",
    "Kartoffel",
@@ -162,7 +177,6 @@
    "Ofen",
    "Heißluftfritteuse",
    "Thermomix",
-   "Varoma",
    "Vorkochen",
    "Einfrieren",
    "Kinderliebling",
