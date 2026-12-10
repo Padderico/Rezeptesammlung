@@ -68,11 +68,12 @@
    "Suppe",
    "Thermomix",
    "One-Pot",
-   "Vorkochen"
+   "Vorkochen",
+   "Einfrieren"
   ],
   "total": 40,
   "last": "KW 51/2026",
-  "extra": true,
+  "extra": false,
   "current": true
  },
  {
