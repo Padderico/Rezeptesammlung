@@ -128,7 +128,7 @@ def build_html(plan):
             order.append(rid)
     _ek = plan.get("bring", {}).get("einkauf")
     _dl = lambda u: "https://api.getbring.com/rest/bringrecipes/deeplink?url=" + urllib.parse.quote(u, safe="") + "&source=web&baseQuantity=1&requestedQuantity=1"
-    ek_links = (f' <b>Ganze Liste in Bring:</b> <a href="{e(_dl(_ek["super"]))}">Supermarkt</a> · <a href="{e(_dl(_ek["metzger"]))}">Metzger</a> – jeder Artikel auf seiner festen Kachel.') if _ek else ""
+    ek_links = (f' <b>Ganze Liste in Bring:</b> <a href="{e(_dl(_ek["super"]))}">alles inkl. Fleisch</a> · <a href="{e(_dl(_ek["metzger"]))}">nur Metzger</a> – jeder Artikel auf seiner festen Kachel.') if _ek else ""
     link_rows = ""
     for rid in order:
         r = plan["recipes"][rid]

@@ -62,10 +62,10 @@ def main():
         if ek:
             dl = lambda u: ("https://api.getbring.com/rest/bringrecipes/deeplink?url=" + urllib.parse.quote(u, safe="")
                             + "&source=web&baseQuantity=1&requestedQuantity=1")
-            h.append(f'<p><b>Einkauf auf einmal:</b> <a href="{e(dl(ek["super"]))}">Supermarkt-Liste in Bring übernehmen</a> · '
-                     f'<a href="{e(dl(ek["metzger"]))}">Metzger-Liste in Bring übernehmen</a>. Jeder Artikel landet auf seiner festen Kachel, '
+            h.append(f'<p><b>Einkauf auf einmal:</b> <a href="{e(dl(ek["super"]))}">Ganze Einkaufsliste in Bring übernehmen (mit Fleisch)</a> · '
+                     f'<a href="{e(dl(ek["metzger"]))}">nur die Metzger-Liste</a>. Jeder Artikel landet auf seiner festen Kachel, '
                      'im Bring-Dialog kannst du abwählen, was wir schon haben.</p>')
-            txt += [f"Einkauf auf einmal (Bring): Supermarkt {dl(ek['super'])}", f"Metzger {dl(ek['metzger'])}", ""]
+            txt += [f"Einkauf auf einmal (Bring, alles inkl. Fleisch): {dl(ek['super'])}", f"Nur Metzger: {dl(ek['metzger'])}", ""]
         h.append(f'<p><b>Rezepte und Kochmodus:</b> Alle Gerichte mit Kochanleitung, Timern und eigenem Bring-Knopf findest du im '
                  f'<a href="{e(app)}">Kochbuddy</a> und im PDF.</p>')
         prep_ids = plan.get("prep", {}).get("recipes", [])
