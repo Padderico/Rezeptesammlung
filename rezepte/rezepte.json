@@ -29,6 +29,23 @@
   "current": false
  },
  {
+  "slug": "brokkoli-kartoffel-cremesuppe",
+  "first": "KW 51/2026",
+  "title": "Brokkoli-Kartoffel-Cremesuppe",
+  "tags": [
+   "Vegetarisch",
+   "Suppe",
+   "Thermomix",
+   "One-Pot",
+   "Vorkochen",
+   "Einfrieren"
+  ],
+  "total": 50,
+  "last": "KW 51/2026",
+  "extra": false,
+  "current": true
+ },
+ {
   "slug": "brokkoli-nudelauflauf-mit-kaesesosse",
   "first": "KW 47/2026",
   "title": "Brokkoli-Nudelauflauf mit Käsesoße",
@@ -74,7 +91,7 @@
   "total": 40,
   "last": "KW 51/2026",
   "extra": false,
-  "current": true
+  "current": false
  },
  {
   "slug": "fantakuchen-vom-blech",
