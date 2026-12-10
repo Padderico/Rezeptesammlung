@@ -55,9 +55,9 @@
    "One-Pot"
   ],
   "total": 30,
-  "last": "KW 49/2026",
-  "extra": false,
-  "current": false
+  "last": "KW 51/2026",
+  "extra": true,
+  "current": true
  },
  {
   "slug": "cremige-maronen-karotten-suppe",
@@ -71,9 +71,9 @@
    "Vorkochen"
   ],
   "total": 40,
-  "last": "KW 48/2026",
-  "extra": false,
-  "current": false
+  "last": "KW 51/2026",
+  "extra": true,
+  "current": true
  },
  {
   "slug": "fantakuchen-vom-blech",
@@ -104,9 +104,9 @@
    "Eisen"
   ],
   "total": 35,
-  "last": "KW 49/2026",
+  "last": "KW 51/2026",
   "extra": true,
-  "current": false
+  "current": true
  },
  {
   "slug": "fischstaebchen-aus-der-heissluftfritteuse-mit-kartoffelbrei-und-erbsen",
@@ -121,7 +121,7 @@
   "total": 45,
   "last": "KW 50/2026",
   "extra": true,
-  "current": true
+  "current": false
  },
  {
   "slug": "fischstaebchen-aus-der-heissluftfritteuse-mit-kartoffelpueree-und-erbsen",
@@ -185,7 +185,7 @@
   "total": 45,
   "last": "KW 50/2026",
   "extra": false,
-  "current": true
+  "current": false
  },
  {
   "slug": "frikadellen-aus-der-heissluftfritteuse-mit-kartoffel-karotten-stampf",
@@ -278,7 +278,7 @@
   "total": 35,
   "last": "KW 50/2026",
   "extra": true,
-  "current": true
+  "current": false
  },
  {
   "slug": "griessbrei-mit-apfel-zimt-kompott",
@@ -340,7 +340,7 @@
   "total": 55,
   "last": "KW 50/2026",
   "extra": false,
-  "current": true
+  "current": false
  },
  {
   "slug": "haehnchen-suess-sauer-mit-ananas-paprika-und-reis",
@@ -355,7 +355,7 @@
   "total": 40,
   "last": "KW 50/2026",
   "extra": false,
-  "current": true
+  "current": false
  },
  {
   "slug": "huehnersuppe-mit-nudeln-und-gemuese",
@@ -449,7 +449,7 @@
   "total": 45,
   "last": "KW 50/2026",
   "extra": false,
-  "current": true
+  "current": false
  },
  {
   "slug": "kartoffelgratin-mit-feldsalat-und-orangen-dressing",
@@ -480,9 +480,9 @@
    "Eisen"
   ],
   "total": 55,
-  "last": "KW 49/2026",
+  "last": "KW 51/2026",
   "extra": true,
-  "current": false
+  "current": true
  },
  {
   "slug": "kuerbis-karotten-suppe-mit-kokos",
@@ -520,14 +520,51 @@
   "title": "Lachs aus dem Varoma mit Kartoffeln, Gemüse & Zitronen-Dill-Soße",
   "tags": [
    "Fisch",
+   "Kartoffel",
    "Thermomix",
    "Varoma",
-   "One-Pot"
+   "One-Pot",
+   "Eisen"
   ],
-  "total": 50,
-  "last": "KW 46/2026",
-  "extra": true,
-  "current": false
+  "total": 55,
+  "last": "KW 51/2026",
+  "extra": false,
+  "current": true
+ },
+ {
+  "slug": "lasagne-bolognese",
+  "first": "KW 51/2026",
+  "title": "Lasagne Bolognese",
+  "tags": [
+   "Fleisch",
+   "Pasta",
+   "Thermomix",
+   "Ofen",
+   "One-Pot",
+   "Eisen",
+   "Vorkochen",
+   "Einfrieren"
+  ],
+  "total": 115,
+  "last": "KW 51/2026",
+  "extra": false,
+  "current": true
+ },
+ {
+  "slug": "milchreis-mit-zimt-und-warmen-sauerkirschen",
+  "first": "KW 51/2026",
+  "title": "Milchreis mit Zimt und warmen Sauerkirschen",
+  "tags": [
+   "Vegetarisch",
+   "Thermomix",
+   "Kinderliebling",
+   "Leicht",
+   "Süß"
+  ],
+  "total": 55,
+  "last": "KW 51/2026",
+  "extra": false,
+  "current": true
  },
  {
   "slug": "mildes-haehnchen-gemuese-curry-mit-reis",
@@ -542,6 +579,21 @@
   "total": 40,
   "last": "KW 50/2026",
   "extra": true,
+  "current": false
+ },
+ {
+  "slug": "mildes-haehnchen-kokos-curry-mit-blumenkohl-und-reis",
+  "first": "KW 51/2026",
+  "title": "Mildes Hähnchen-Kokos-Curry mit Blumenkohl und Reis",
+  "tags": [
+   "Fleisch",
+   "Thermomix",
+   "Varoma",
+   "Asiatisch"
+  ],
+  "total": 40,
+  "last": "KW 51/2026",
+  "extra": false,
   "current": true
  },
  {
@@ -572,7 +624,7 @@
   "total": 25,
   "last": "KW 50/2026",
   "extra": true,
-  "current": true
+  "current": false
  },
  {
   "slug": "one-pot-nudeln-mit-lachs-und-spinat",
@@ -589,7 +641,7 @@
   "total": 35,
   "last": "KW 50/2026",
   "extra": false,
-  "current": true
+  "current": false
  },
  {
   "slug": "one-pot-penne-mit-haehnchen-brokkoli-und-parmesan",
@@ -609,6 +661,21 @@
   "current": false
  },
  {
+  "slug": "pasta-in-cremiger-paprika-frischkaese-sosse",
+  "first": "KW 51/2026",
+  "title": "Pasta in cremiger Paprika-Frischkäse-Soße",
+  "tags": [
+   "Vegetarisch",
+   "Pasta",
+   "Thermomix",
+   "Kinderliebling"
+  ],
+  "total": 35,
+  "last": "KW 51/2026",
+  "extra": false,
+  "current": true
+ },
+ {
   "slug": "pfannkuchen-mit-selbst-gemachtem-apfelmus",
   "first": "KW 46/2026",
   "title": "Pfannkuchen mit selbst gemachtem Apfelmus",
@@ -618,9 +685,9 @@
    "Kinderliebling",
    "Leicht"
   ],
-  "total": 35,
-  "last": "KW 50/2026",
-  "extra": true,
+  "total": 50,
+  "last": "KW 51/2026",
+  "extra": false,
   "current": true
  },
  {
@@ -639,6 +706,21 @@
   "current": false
  },
  {
+  "slug": "rahmschnitzel-mit-champignons-aus-dem-ofen-spaetzle-und-erbsen",
+  "first": "KW 51/2026",
+  "title": "Rahmschnitzel mit Champignons aus dem Ofen, Spätzle & Erbsen",
+  "tags": [
+   "Fleisch",
+   "Thermomix",
+   "Ofen",
+   "Eisen"
+  ],
+  "total": 45,
+  "last": "KW 51/2026",
+  "extra": false,
+  "current": true
+ },
+ {
   "slug": "rinder-gemuese-eintopf-mit-kartoffeln",
   "first": "KW 48/2026",
   "title": "Rinder-Gemüse-Eintopf mit Kartoffeln",
@@ -651,9 +733,9 @@
    "Einfrieren"
   ],
   "total": 135,
-  "last": "KW 49/2026",
+  "last": "KW 51/2026",
   "extra": true,
-  "current": false
+  "current": true
  },
  {
   "slug": "rindergulasch-mit-karotten-und-spaetzle",
@@ -670,7 +752,7 @@
   "total": 175,
   "last": "KW 50/2026",
   "extra": false,
-  "current": true
+  "current": false
  },
  {
   "slug": "rindergulasch-mit-spaetzle-und-gurkensalat",
@@ -738,11 +820,14 @@
    "Vegetarisch",
    "Suppe",
    "Thermomix",
-   "Eisen"
+   "One-Pot",
+   "Eisen",
+   "Vorkochen",
+   "Einfrieren"
   ],
-  "total": 30,
-  "last": "KW 50/2026",
-  "extra": true,
+  "total": 40,
+  "last": "KW 51/2026",
+  "extra": false,
   "current": true
  },
  {
@@ -759,7 +844,7 @@
   "total": 30,
   "last": "KW 50/2026",
   "extra": false,
-  "current": true
+  "current": false
  },
  {
   "slug": "vesper-brett-mit-frischem-kraeuterquark",
@@ -786,7 +871,7 @@
    "Varoma"
   ],
   "total": 25,
-  "last": "KW 50/2026",
+  "last": "KW 51/2026",
   "extra": false,
   "current": true
  },
@@ -805,6 +890,6 @@
   "total": 55,
   "last": "KW 50/2026",
   "extra": false,
-  "current": true
+  "current": false
  }
 ]

@@ -167,6 +167,10 @@
     {"key": "Maronen", "anzeige": "Maronen", "varianten": ["Marone", "Esskastanien", "Maroni"]},
     {"key": "Preiselbeeren", "anzeige": "Preiselbeeren", "varianten": ["Preiselbeere", "Preiselbeerkompott", "Wildpreiselbeeren"]},
     {"key": "Tortellini", "anzeige": "Tortellini", "varianten": ["Käse-Tortellini", "Tortelloni"]},
-    {"key": "Muffinförmchen", "anzeige": "Muffinförmchen", "varianten": ["Papierförmchen", "Muffin-Förmchen"]}
+    {"key": "Muffinförmchen", "anzeige": "Muffinförmchen", "varianten": ["Papierförmchen", "Muffin-Förmchen"]},
+    {"key": "Alufolie", "anzeige": "Alufolie", "varianten": ["Aluminiumfolie"]},
+    {"key": "Milchreis", "anzeige": "Milchreis", "varianten": ["Rundkornreis"]},
+    {"key": "Kirschen", "anzeige": "Kirschen", "varianten": ["Kirsche", "Sauerkirschen", "Sauerkirsche", "Schattenmorellen"], "zusatz": {"Sauerkirschen": "Sauerkirschen", "Sauerkirsche": "Sauerkirschen", "Schattenmorellen": "Sauerkirschen"}},
+    {"key": "Schnitzel", "anzeige": "Schnitzel", "varianten": ["Schweineschnitzel", "Schnitzel vom Schwein"], "zusatz": {"Schweineschnitzel": "vom Schwein", "Schnitzel vom Schwein": "vom Schwein"}}
   ]
 }
