@@ -589,9 +589,11 @@
    "Fleisch",
    "Thermomix",
    "Varoma",
-   "Asiatisch"
+   "Asiatisch",
+   "Vorkochen",
+   "Einfrieren"
   ],
-  "total": 40,
+  "total": 45,
   "last": "KW 51/2026",
   "extra": false,
   "current": true
@@ -668,9 +670,10 @@
    "Vegetarisch",
    "Pasta",
    "Thermomix",
-   "Kinderliebling"
+   "Kinderliebling",
+   "Vorkochen"
   ],
-  "total": 35,
+  "total": 25,
   "last": "KW 51/2026",
   "extra": false,
   "current": true
@@ -683,9 +686,11 @@
    "Vegetarisch",
    "Thermomix",
    "Kinderliebling",
-   "Leicht"
+   "Leicht",
+   "Vorkochen",
+   "Einfrieren"
   ],
-  "total": 50,
+  "total": 55,
   "last": "KW 51/2026",
   "extra": false,
   "current": true
