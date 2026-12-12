@@ -513,7 +513,6 @@
     const ups = embedded ? [] : await bringUpdates();
     const t = today();
     const todayDay = w.days.find((d) => d.iso === t);
-    const isPrepDay = addDays(w.week.start, -1) === t;
     let html = `<header class="top wk-top"><div><div class="eyebrow"><span class="kw">KW ${w.week.kw}</span>Euer Speiseplan</div><h1>${esc(shortLabel(w))}</h1></div>`;
     if (weeks.length > 1) {
       html += `<div class="seg wk-seg" role="group" aria-label="Woche wählen">${weeks.slice().reverse().map((x) =>
@@ -531,10 +530,16 @@
     }
     if (embedded) html += `<div class="banner dark"><p style="font-weight:400">Vorschau im Claude-Fenster. Als installierte App auf dem Handy laufen Alarmton, Benachrichtigung und „Bildschirm bleibt an“ zuverlässig.</p></div>`;
     html += `<div class="wk-grid"><div class="wk-now">`;
-    if (isPrepDay && w.prep && w.prep.timeline && prepDone(w)) {
-      html += `<a class="card today prepcard done" href="#/vorkochen"><span class="kick"><i></i>Vorkochen erledigt</span><h2>${esc(w.prep.title || "Vorkoch-Block")}</h2><p>Alles fertig – hier steht, was wohin kommt.</p></a>`;
-    } else if (isPrepDay && w.prep && w.prep.timeline) {
-      html += `<a class="card today prepcard" href="#/vorkochen"><span class="kick"><i></i>Heute ist Vorkoch-Sonntag</span><h2>${esc(w.prep.title || "Vorkoch-Block")}</h2><p>${esc(w.prep.when || "")}</p><span class="btn light">${PLAY}Vorkochen starten</span></a>`;
+    const pAid = embedded ? null : prepActiveId();
+    let pw = null;
+    if (pAid) { try { pw = pAid === weekId ? w : await week(pAid); } catch (e) { pw = null; } }
+    const pDay = pw && pw.prep && pw.prep.timeline ? prepSessions(pw).find((s) => s.iso === t) : null;
+    if (pDay) {
+      const run = prepRun(pAid), multi = prepSessions(pw).length > 1;
+      const dv = ((S.block[pAid] || {}).sess || {})[pDay.k] || {}, nxt = prepSessions(pw).find((s) => s.iso > t);
+      if (prepDone(pw, pAid)) html += `<a class="card today prepcard done" href="#/vorkochen"><span class="kick"><i></i>Vorkochen erledigt</span><h2>${esc(pw.prep.title || "Vorkoch-Block")}</h2><p>Alles fertig – hier steht, was wohin kommt.</p></a>`;
+      else if (dv.end) html += `<a class="card today prepcard done" href="#/vorkochen"><span class="kick"><i></i>${esc(pDay.name)} erledigt</span><h2>${esc(pw.prep.title || "Vorkoch-Block")}${pAid !== weekId ? ` <small>KW ${pw.week.kw}</small>` : ""}</h2><p>${nxt ? `Weiter geht's am ${esc(nxt.name)}, ${dmShort(nxt.iso)}${nxt.dur ? ` · ${esc(nxt.dur)}` : ""}.` : "Für heute ist alles fertig."}</p></a>`;
+      else html += `<a class="card today prepcard" href="#/vorkochen"><span class="kick"><i></i>${run ? `Vorkochen läuft seit ${hm(run.start)} Uhr` : `Heute ist Vorkoch-${esc(pDay.name)}`}</span><h2>${esc(pw.prep.title || "Vorkoch-Block")}${pAid !== weekId ? ` <small>KW ${pw.week.kw}</small>` : ""}</h2><p>${esc(multi ? `${pDay.name}, ${dmShort(pDay.iso)}${pDay.dur ? ` · ${pDay.dur}` : ""}` : pw.prep.when || "")}</p><span class="btn light">${PLAY}${run ? "Weiter vorkochen" : "Vorkochen starten"}</span></a>`;
     }
     const ordered = todayDay ? [todayDay, ...w.days.filter((d) => d !== todayDay && d.iso > t), ...w.days.filter((d) => d !== todayDay && d.iso < t)] : w.days;
     if (todayDay) html += dayCard(w, todayDay, true);
@@ -923,33 +928,143 @@
     if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6 && !e.target.closest(".dock,#dock,.sheet")) cookGo(dx < 0 ? 1 : -1, dx < 0);
   }, { passive: true });
 
-  /* ---------- Vorkochen (Sonntag) ---------- */
-  /* Vorkoch-Block fertig: alles abgehakt, „Fertig“ getippt oder der Vorkoch-Tag ist vorbei */
+  /* ---------- Vorkochen ----------
+     Der Buddy plant den Vorkoch-Block (prep.timeline, t = „0:20“ oder mit Tag „Sa 0:20“, wenn an mehreren Tagen
+     vorgekocht wird – jeder Tag startet für sich). Starten und umstellen lässt sich nur der Block der aktuellen
+     Planwoche (ab Donnerstag vor der Woche bis zu ihrem Freitag), alle anderen Wochen sind nur zum Nachlesen.
+     Wer vorkocht, legt selbst fest, welche Rezepte in welcher Reihenfolge drankommen und welche nicht (z. B. Pfannkuchenteig):
+     Dann zeigt die App den Block Rezept für Rezept, und der Buddy rechnet den Zeitplan danach neu
+     (privates Repo: vorkochen/<woche>.json; übernommen, sobald prep.custom.at dazu passt). */
+  const PREP_OFF = { Mo: 0, Di: 1, Mi: 2, Do: 3, Fr: -3, Sa: -2, So: -1 };
+  const PREP_KEY = { montag: "Mo", dienstag: "Di", mittwoch: "Mi", donnerstag: "Do", freitag: "Fr", samstag: "Sa", sonntag: "So" };
+  const PREP_MARK = /^(?:am\s+)?(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)(?:abend|mittag|morgen|früh|vormittag|nachmittag)?\s*:|^zum\s+essen\s*:/i;
+  const PREP_PATH = (wid) => `/contents/vorkochen/${wid}.json`;
+  const PREP_INFO = "Vorkoch-Block aus dem Kochbuddy: order = Reihenfolge der Rezepte (ids aus app/daten/wochen/<woche>.json), skip = nicht vorkochen, sondern am Tag frisch kochen, titles = Titel dazu, at = letzte Änderung. Schreibt die App. Der Buddy baut danach prep.timeline in dieser Reihenfolge neu, schreibt übersprungene Rezepte aufs frische Kochen um und setzt prep.custom = {order, skip, at}.";
+  let prepSel = null, prepEditOpen = false;
+  const pbLast = {};
+  function tlParse(t) {
+    const m = String(t == null ? "" : t).trim().match(/^(?:(Mo|Di|Mi|Do|Fr|Sa|So)\.?\s*)?(\d{1,2})[:.](\d{2})$/);
+    return m ? { d: m[1] || "", min: +m[2] * 60 + +m[3], ok: true } : { d: "", min: 0, ok: false };
+  }
+  const offTxt = (min) => `${Math.floor(min / 60)}:${pad(min % 60)}`;
+  const dmShort = (iso) => { const [, m, d] = iso.split("-"); return `${+d}.${+m}.`; };
+  /* Planwoche, deren Vorkoch-Block gerade dran ist: ab Donnerstag vor der Woche bis zu ihrem Freitag – die neuere gewinnt */
+  function prepActiveId() {
+    const t = today();
+    const c = weeks.filter((x) => x.start && addDays(x.start, -4) <= t && t <= addDays(x.start, 4)).sort((a, b) => (a.start < b.start ? 1 : -1));
+    return c.length ? c[0].id : null;
+  }
+  const prepWid = () => (prepSel && weeks.some((x) => x.id === prepSel) ? prepSel : prepActiveId() || weekId);
+  const prepEditable = (wid) => !!wid && wid === prepActiveId();
+  /* Zeitleiste nach Tagen: je Tag eigene Startzeit, Minuten ab Start (nie rückwärts, nie NaN) */
+  function prepSessions(w) {
+    const p = (w && w.prep) || {}, out = [];
+    (p.timeline || []).forEach((x, i) => {
+      const q = tlParse(x && x.t);
+      let s = out.find((o) => o.k === q.d);
+      if (!s) out.push((s = { k: q.d, items: [] }));
+      const prev = s.items.length ? s.items[s.items.length - 1].min : 0;
+      s.items.push({ i, x, min: q.ok ? Math.max(q.min, prev) : prev });
+    });
+    const parts = String(p.when || "").split(/\s+·\s+/);
+    for (const s of out) {
+      s.iso = addDays(w.week.start, s.k ? PREP_OFF[s.k] : -1);
+      s.name = DAY_LONG(s.iso);
+      const has = (x, k) => new RegExp("(^|\\D)" + k.replace(/\./g, "\\.")).test(x), j = parts.findIndex((x) => has(x, dmShort(s.iso)) || has(x, dmy(s.iso).slice(0, 6)));
+      s.dur = j >= 0 && parts[j + 1] && !/\d\.\d{1,2}\./.test(parts[j + 1]) ? parts[j + 1].trim() : "";
+    }
+    return out.sort((a, b) => (a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : 0));
+  }
+  /* Rezepte im Block: Tag aus dem ersten Rezeptschritt („Samstag: …“), sonst aus der Zeitleiste; Reihenfolge wie im Plan */
+  function prepRecipes(w) {
+    const p = w.prep || {}, ss = prepSessions(w), pref = (p.recipes || []).filter((id) => w.recipes[id]), hits = [];
+    ss.forEach((s, si) => s.items.forEach((it, j) => { const m = recipeFor(String(it.x.text || ""), w, pref); if (m) hits.push({ id: m.id, k: s.k, si, j }); }));
+    const ids = [...new Set([...pref, ...hits.map((h) => h.id)])].filter((id) => w.recipes[id]);
+    const out = ids.map((id) => {
+      const r = w.recipes[id], m = String(((r.steps || [])[0] || {}).t || "").match(/^(?:Am\s+)?(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag)\s*:/i);
+      const d = m ? PREP_KEY[m[1].toLowerCase()] : null, own = hits.filter((h) => h.id === id);
+      const k = d && ss.some((s) => s.k === d) ? d : own.length ? own[0].k : ss.length ? ss[0].k : "";
+      const si = Math.max(0, ss.findIndex((s) => s.k === k)), first = own.find((h) => h.k === k);
+      const eat = (w.days || []).find((day) => (day.meals || []).some((x) => x.recipe === id));
+      return { id, r, k, eat: eat ? DAY_LONG(eat.iso) : "", si, pos: first ? first.j : 1e6 + Math.max(0, pref.indexOf(id)) };
+    });
+    // Reihenfolge wie im Zeitplan des Buddys: Tag, dann wo das Rezept an diesem Tag zuerst vorkommt
+    return out.sort((a, b) => a.si - b.si || a.pos - b.pos);
+  }
+  function prepCfg(wid) { const c = S.prepCfg && S.prepCfg[wid]; return c && Array.isArray(c.order) ? c : null; }
+  function prepPlan(w, wid) {
+    const p = w.prep || {}, ss = prepSessions(w), recs = prepRecipes(w), cfg = prepCfg(wid), defIds = recs.map((x) => x.id);
+    let order = defIds, skip = new Set();
+    if (cfg) {
+      order = [...cfg.order.filter((id) => defIds.includes(id)), ...defIds.filter((id) => !cfg.order.includes(id))];
+      skip = new Set((cfg.skip || []).filter((id) => w.recipes[id]));
+    }
+    const changed = !!cfg && (skip.size > 0 || order.some((id, i) => id !== defIds[i]));
+    const byBuddy = changed && !!p.custom && p.custom.at === cfg.at;
+    return { p, ss, recs, order, skip, cfg, changed, byBuddy, custom: changed && !byBuddy };
+  }
+  /* Eigene Reihenfolge: je Tag die Rezepte nacheinander, je Rezept das Vorbereiten des Tages und die Schritte bis zum nächsten Tag */
+  function prepGroups(plan) {
+    return plan.ss.map((s) => {
+      const recs = plan.order.map((id) => plan.recs.find((x) => x.id === id)).filter((x) => x && x.k === s.k && !plan.skip.has(x.id));
+      const groups = recs.map((x) => {
+        const pre = (x.r.prep || []).map((t, j) => ({ t: String(t || ""), j })).filter(({ t }) => { const ph = phaseOf(t).phase; return !!ph && PREP_KEY[ph.toLowerCase().replace(/^am\s+/, "")] === s.k; });
+        const st = [];
+        for (let n = 0; n < (x.r.steps || []).length; n++) { if (n > 0 && PREP_MARK.test(String(x.r.steps[n].t || "").trim())) break; st.push(n); }
+        return { ...x, pre, st, keys: [...pre.map((q) => `p:${x.id}:${q.j}`), ...st.map((n) => `r:${x.id}:${n}`)] };
+      });
+      return { ...s, groups, keys: groups.flatMap((g) => g.keys) };
+    });
+  }
+  const prepSessKeys = (plan) => (plan.custom ? prepGroups(plan).map((s) => ({ k: s.k, keys: s.keys })) : plan.ss.map((s) => ({ k: s.k, keys: s.items.map((it) => String(it.i)) })));
+  /* Alte Blöcke (eine Startzeit für alles) auf Tage umstellen */
+  function prepMigrate(wid, ss) {
+    const B = S.block[wid];
+    if (!B || !B.start || (B.sess && Object.keys(B.sess).length) || !ss.length) return;
+    B.sess = { [ss[0].k]: { start: B.start, ...(B.end ? { end: B.end } : {}) } }; delete B.start; save();
+  }
+  function prepRun(wid) {
+    const B = S.block[wid];
+    if (!B || B.end) return null;
+    if (B.start && !(B.sess && Object.keys(B.sess).length)) return { k: "", start: B.start };
+    for (const [k, v] of Object.entries(B.sess || {})) if (v && v.start && !v.end) return { k, start: v.start };
+    return null;
+  }
+  const prepRunning = (wid) => { const r = prepRun(wid); return !!r && Date.now() - r.start < 6 * 3600000; };
+  /* Fertig: „Fertig“ getippt, alles abgehakt oder der letzte Vorkoch-Tag ist vorbei */
   function prepDone(w, wid = weekId) {
-    const p = w.prep || {}, B = S.block[wid] || {}, n = (p.timeline || []).length;
-    if (!n) return false;
+    const p = (w && w.prep) || {};
+    if (!(p.timeline || []).length) return false;
+    const B = S.block[wid] || {}, plan = prepPlan(w, wid), sk = prepSessKeys(plan), done = B.done || {};
     if (B.end) return true;
-    if (Object.keys(B.done || {}).length >= n) return true;
-    return today() >= w.week.start;
+    const all = sk.flatMap((x) => x.keys);
+    if (all.length && all.every((k) => done[k])) return true;
+    if (sk.length && sk.every((x) => (B.sess && B.sess[x.k] && B.sess[x.k].end) || (x.keys.length && x.keys.every((k) => done[k])))) return true;
+    return !plan.ss.length || today() > plan.ss[plan.ss.length - 1].iso;
   }
   async function renderPrep(view) {
-    const w = await week();
-    const p = w.prep || {};
-    const B = S.block[weekId] || {};
-    const off = (t) => { const [a, b] = String(t).split(":").map(Number); return (a * 60 + b) * 60000; };
-    const el = B.start ? Date.now() - B.start : null;
-    let cur = -1;
-    if (el != null) (p.timeline || []).forEach((x, i) => { if (off(x.t) <= el) cur = i; });
-    const nextI = cur + 1 < (p.timeline || []).length ? cur + 1 : -1;
-    let h = `<header class="top"><div><div class="eyebrow">KW ${w.week.kw} · ${esc(p.short === "So" ? "Sonntag" : p.short || "")}</div><h1>${esc(p.title || "Vorkochen")}</h1></div></header>`;
-    if (!p.timeline) { view.innerHTML = h + `<p class="empty">Diese Woche gibt es keinen Vorkoch-Block.</p>`; return; }
+    if (!weeks.length) await loadIndex();
+    const wid = prepWid(), act = prepActiveId(), edit = prepEditable(wid);
+    const w = await week(wid), p = w.prep || {};
+    const chips = weeks.length > 1 ? `<div class="seg wk-seg" role="group" aria-label="Woche wählen">${weeks.slice().reverse().map((x) => `<button data-prepweek="${esc(x.id)}" aria-pressed="${x.id === wid}"${x.id === act ? ' class="now" title="Aktuelle Planwoche"' : ""}>KW ${x.kw}</button>`).join("")}</div>` : "";
+    const sh = p.short === "So" ? "Sonntag" : p.short === "Sa" ? "Samstag" : p.short || "";
+    let h = `<header class="top wk-top"><div><div class="eyebrow"><span class="kw">KW ${w.week.kw}</span>${esc(sh || "Vorkochen")}</div><h1>${esc(p.title || "Vorkochen")}</h1></div>${chips}</header>`;
+    if (!p.timeline || !p.timeline.length) { view.innerHTML = h + `<p class="empty">Diese Woche gibt es keinen Vorkoch-Block.</p>`; return; }
+    const plan = prepPlan(w, wid), ss = plan.ss;
+    if (edit) prepMigrate(wid, ss);
+    const B = S.block[wid] || {}, done = prepDone(w, wid), D = B.done || {}, sess = B.sess || {};
+    if (!edit) {
+      const aw = weeks.find((x) => x.id === act), past = aw ? w.week.start < aw.start : addDays(w.week.start, 4) < today();
+      h += `<div class="ro-note"><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><div><b>${past ? `KW ${w.week.kw} ist vorbei` : `KW ${w.week.kw} kommt erst noch`}</b><span>${past ? "Der Vorkoch-Block ist nur noch zum Nachlesen." : `Starten und umstellen geht ab ${DAY_LONG(addDays(w.week.start, -4))}, ${dmShort(addDays(w.week.start, -4))} – bis dahin nur zum Ansehen.`}</span></div>${aw && aw.id !== wid ? `<button class="btn small" data-prepweek="${esc(aw.id)}">Zu KW ${aw.kw}</button>` : ""}</div>`;
+    }
+    if (p.when) h += `<p class="muted pb-when">${esc(p.when)}</p>`;
     const prepText = (t) => {
       const m = recipeFor(t, w, p.recipes || []);
       if (!m) return esc(t);
-      const k = portions(`w:${weekId}:${m.id}`, m.r) / (m.r.base || 3), ann = annotate(m.r, t, k);
+      const k = portions(`w:${wid}:${m.id}`, m.r) / (m.r.base || 3), ann = annotate(m.r, t, k);
       // „(Suppe, Schritte 1–3)“: was in diesen Schritten sonst noch reinkommt, mit Menge darunter
       const sm = t.match(/Schritte?\s+(\d+)(?:\s*[–-]\s*(\d+))?/);
-      let extra = [];
+      const extra = [];
       if (sm) {
         const a1 = +sm[1], a2 = +(sm[2] || sm[1]);
         for (let x = a1; x <= a2 && x <= m.r.steps.length; x++) for (const idx of annotate(m.r, phaseOf(m.r.steps[x - 1].t).text, k).found) if (!ann.found.includes(idx) && !extra.includes(idx)) extra.push(idx);
@@ -957,46 +1072,207 @@
       const ex = extra.map((idx) => `${esc(shortIng(m.r.ingredients[idx]))} <b>${esc(amount(m.r.ingredients[idx], k))}</b>`).join(" · ");
       return ann.html + (ex ? `<span class="tl-more">Dazu: ${ex}</span>` : "");
     };
-    if (p.when) h += `<p class="muted" style="margin:0 0 6px;font-weight:700">${esc(p.when)}</p>`;
-    const done = prepDone(w), n = p.timeline.length, nDone = Object.keys(B.done || {}).length;
-    const storage = p.storage && p.storage.length ? `<div class="section-title">Was wohin kommt</div><div class="card"><table class="storage">${p.storage.map((s) => `<tr><td>${esc(s.what)}</td><td>${esc(s.where)}<div class="small muted">${esc(s.until || "")}</div></td></tr>`).join("")}</table></div>` : "";
-    const tl = `<ul class="tl">${p.timeline.map((x, i) => `<li class="${!done && i === cur ? "now" : ""}${!done && i < cur ? " past" : ""}${B.done && B.done[i] ? " on" : ""}" data-tl="${i}"><span class="at">${B.start ? hm(B.start + off(x.t)) + `<small>+${esc(x.t)}</small>` : `${esc(x.t)}${i === 0 ? "<small>Start</small>" : ""}`}</span><span class="node">${CHECK}</span><span class="tx">${prepText(x.text)}</span></li>`).join("")}</ul>`;
+    const multi = ss.length > 1, groups = plan.custom ? prepGroups(plan) : null;
+    const sessKeys = prepSessKeys(plan);
+    const live = (s) => (edit && !done && sess[s.k] && sess[s.k].start && !sess[s.k].end ? sess[s.k].start : null);
+    /* Zeitleiste eines Tages – Buddy-Zeitplan mit Uhrzeiten oder eigene Reihenfolge Rezept für Rezept */
+    const tlFor = (s, gi) => {
+      const st = live(s), ro = !edit ? " ro" : "";
+      if (plan.custom) {
+        const G = groups[gi]; if (!G || !G.groups.length) return `<p class="small muted pb-empty">An diesem Tag ist nichts mehr zum Vorkochen übrig.</p>`;
+        const first = st ? G.keys.find((k) => !D[k]) : null;
+        let n = 0;
+        return `<ul class="tl cust${ro}">${G.groups.map((g, gix) => {
+          const k = portions(`w:${wid}:${g.id}`, g.r) / (g.r.base || 3), nxt = G.groups[gix + 1];
+          const row = (key, inner) => `<li class="${D[key] ? "on" : ""}${key === first ? " now" : ""}"${edit ? ` data-tl="${esc(key)}"` : ""}><span class="node">${CHECK}</span><span class="tx">${inner}</span></li>`;
+          return `<li class="tl-rec"><span class="node"><b class="pb-num">${++n}</b></span><span class="tx"><a href="#/r/w:${esc(wid)}:${esc(g.id)}">${esc(g.r.title)}</a>${g.eat ? `<small>fürs Essen am ${esc(g.eat)}</small>` : ""}</span></li>`
+            + g.pre.map((q) => row(`p:${g.id}:${q.j}`, `<span class="phase">Vorbereiten</span> ${annotate(g.r, phaseOf(q.t).text, k).html}`)).join("")
+            + g.st.map((ix) => {
+              const S1 = g.r.steps[ix], mins = (String(S1.set || "").match(/(\d+)(?:\s*[–-]\s*(\d+))?\s*Min/) || []), wait = +(mins[2] || mins[1] || 0);
+              const hint = S1.dev && wait >= 15 && nxt ? `<span class="tl-more">Läuft ${wait} Min. – Zeit, fürs nächste Rezept (${esc(shortTitle(nxt.r.title))}) zu schälen und zu schneiden.</span>` : "";
+              return row(`r:${g.id}:${ix}`, `${annotate(g.r, phaseOf(String(S1.t || "")).text, k).html}${readout(S1)}${hint}`);
+            }).join("");
+        }).join("")}</ul>`;
+      }
+      const el = st ? Date.now() - st : null;
+      let cur = -1;
+      if (el != null) s.items.forEach((it, j) => { if (it.min * 60000 <= el) cur = j; });
+      return `<ul class="tl${ro}">${s.items.map((it, j) => `<li class="${st && j === cur ? "now" : ""}${st && j < cur ? " past" : ""}${D[it.i] ? " on" : ""}"${edit ? ` data-tl="${it.i}"` : ""}><span class="at">${st ? `${hm(st + it.min * 60000)}<small>+${offTxt(it.min)}</small>` : `${offTxt(it.min)}${j === 0 ? "<small>Start</small>" : ""}`}</span><span class="node">${CHECK}</span><span class="tx">${prepText(String(it.x.text || ""))}</span></li>`).join("")}</ul>`;
+    };
+    /* Start, Live-Anzeige und „fertig“ je Tag */
+    const ctrl = (s, gi) => {
+      if (!edit || done) return "";
+      const v = sess[s.k] || {}, keys = sessKeys[gi] ? sessKeys[gi].keys : [], nD = keys.filter((k) => D[k]).length, dayW = multi ? s.name : "das Vorkochen";
+      if (v.end) return `<div class="pb-fin"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>${esc(multi ? s.name : "Vorkochen")} fertig um ${hm(v.end)} Uhr${keys.length ? ` · ${nD} von ${keys.length} abgehakt` : ""}</span><button class="btn small ghost" data-pbreset="${esc(s.k)}">Nochmal starten</button></div>`;
+      if (!v.start) {
+        if (plan.custom && !keys.length) return "";
+        const big = s.iso <= today() || !ss.some((o) => o.iso <= today() && !(sess[o.k] || {}).end);
+        return `<div class="card prep-go"><button class="btn ${big ? "primary big" : ""}" data-pbstart="${esc(s.k)}">${PLAY}${multi ? `${esc(s.name)} starten` : "Jetzt mit dem Vorkochen starten"}</button><p class="small muted" style="margin:10px 0 0">${plan.custom ? "Der aktuelle Schritt wird markiert. Erledigtes antippen zum Abhaken." : "Die Zeitleiste bekommt dann echte Uhrzeiten, der aktuelle Schritt wird markiert. Erledigtes antippen zum Abhaken."}</p></div>`;
+      }
+      let info;
+      if (plan.custom) {
+        const nk = keys.find((k) => !D[k]), [kind, id, ix] = nk ? nk.split(":") : [];
+        const r = id && w.recipes[id], txt = r ? (kind === "p" ? (r.prep || [])[+ix] : (r.steps[+ix] || {}).t) : "";
+        info = `<b class="nexttime">${nk ? "Jetzt dran" : "Alles abgehakt"}</b>${nk ? `<p>${esc(shortTitle(r.title))}: ${esc(excerpt(phaseOf(String(txt || "")).text, 90))}</p>` : ""}<p class="small" style="opacity:.8;margin-top:4px">${nD} von ${keys.length} Schritten erledigt</p>`;
+      } else {
+        const el = Date.now() - v.start, nx = s.items.find((it) => it.min * 60000 > el);
+        const at = nx ? v.start + nx.min * 60000 : 0;
+        info = `<b class="nexttime">${nx ? `Als Nächstes um ${hm(at)}` : "Letzter Schritt erreicht"}</b>${nx ? `<p>in ${Math.max(0, Math.ceil((at - Date.now()) / 60000))} Min.: ${esc(excerpt(String(nx.x.text || ""), 80))}</p>` : ""}`;
+      }
+      return `<div class="card today live"><div class="spread"><div><span class="kick"><i></i>${multi ? `${esc(s.name)} · ` : ""}gestartet um ${hm(v.start)}</span>${info}</div><button class="btn small light" data-pbreset="${esc(s.k)}">Neu starten</button></div>`
+        + (plan.custom ? "" : `<div class="set-row"><span>Bei jedem Zeitpunkt mit Ton erinnern</span><label class="switch"><input type="checkbox" data-act="block-beep" ${B.beep ? "checked" : ""}><span></span></label></div>`)
+        + `<button class="btn small" style="margin-top:10px" data-pbfinish="${esc(s.k)}"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>${multi ? `${esc(s.name)} ist fertig` : "Vorkochen ist fertig"}</button></div>`;
+    };
+    /* Reihenfolge und Auswahl – nur in der aktuellen Woche */
+    const editor = () => {
+      if (!edit || done) return "";
+      const lockedDay = (k) => !!(sess[k] && sess[k].start);
+      const rows = ss.map((s) => {
+        const list = plan.order.map((id) => plan.recs.find((x) => x.id === id)).filter((x) => x && x.k === s.k);
+        // schon vom Buddy herausgenommene Rezepte stehen nicht mehr im Block – trotzdem anzeigen, damit man sie zurückholen kann
+        const outside = (id) => { const eat = (w.days || []).find((day) => (day.meals || []).some((m) => m.recipe === id)); return { id, r: w.recipes[id], k: ss[0].k, eat: eat ? DAY_LONG(eat.iso) : "" }; };
+        const off = [...plan.skip].map((id) => plan.recs.find((x) => x.id === id) || outside(id)).filter((x) => x.r && x.k === s.k && !list.includes(x));
+        const all = [...list, ...off];
+        if (!all.length) return "";
+        let n = 0;
+        const on = all.filter((x) => !plan.skip.has(x.id));
+        return `${multi ? `<h3 class="pb-day">${esc(s.name)}, ${dmShort(s.iso)}${lockedDay(s.k) ? " <small>läuft schon – nicht mehr änderbar</small>" : ""}</h3>` : ""}<ol class="pb-list">${all.map((x) => {
+          const sk = plan.skip.has(x.id), lock = lockedDay(s.k), pos = on.indexOf(x);
+          return `<li class="pb-row${sk ? " off" : ""}"><span class="pb-n">${sk ? "–" : ++n}</span><span class="pb-t"><b>${esc(x.r.title)}</b><small>${sk ? `Nicht vorkochen – ${x.eat ? `am ${esc(x.eat)} frisch kochen` : "am Tag frisch kochen"}` : `fürs Essen am ${esc(x.eat || "Tag im Plan")}${x.r.time ? ` · ca. ${x.r.time.total} Min.` : ""}`}</small></span>
+            <span class="pb-btns">${sk ? "" : `<button class="icon-btn" data-pbmove="${esc(x.id)}|-1" aria-label="${esc(x.r.title)} früher" ${lock || pos <= 0 ? "disabled" : ""}><svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/></svg></button><button class="icon-btn" data-pbmove="${esc(x.id)}|1" aria-label="${esc(x.r.title)} später" ${lock || pos < 0 || pos >= on.length - 1 ? "disabled" : ""}><svg viewBox="0 0 24 24"><path d="M6 10l6 6 6-6"/></svg></button>`}
+            <button class="pb-sw" role="switch" aria-checked="${!sk}" data-pbskip="${esc(x.id)}" aria-label="${esc(x.r.title)} vorkochen" ${lock ? "disabled" : ""}><span></span></button></span></li>`;
+        }).join("")}</ol>`;
+      }).join("");
+      const cfg = plan.cfg, local = cfg && cfg.dirty && !ghToken();
+      const status = local ? `Nur auf diesem Gerät gespeichert. Damit der Buddy den Zeitplan anpasst: <a href="#" data-act="gh-setup">Speichern einrichten</a>.`
+        : plan.custom ? `Gespeichert. Die App zeigt deinen Block Rezept für Rezept. Der Buddy rechnet zur nächsten vollen Stunde den Zeitplan mit Uhrzeiten neu${plan.skip.size ? " und schreibt die rausgenommenen Rezepte aufs frische Kochen um" : ""}.`
+        : plan.byBuddy ? "Der Buddy hat den Zeitplan nach deiner Auswahl neu gerechnet." : "Vorschlag vom Buddy. Mit den Pfeilen umsortieren, mit dem Schalter rausnehmen, was du nicht vorbereiten willst.";
+      const summ = plan.changed ? `Deine Auswahl${plan.skip.size ? ` · ${plan.skip.size} nicht vorkochen` : ""}` : "Vorschlag vom Buddy";
+      return `<details class="card pb-edit"${prepEditOpen ? " open" : ""} data-pbedit><summary><span><b>Reihenfolge und Auswahl</b><small>${esc(summ)}</small></span><span class="chev">${NEXT}</span></summary>${rows}<p class="small muted pb-status">${status}</p>${plan.changed ? `<button class="btn small ghost" data-act="pb-default">Vorschlag vom Buddy wiederherstellen</button>` : ""}</details>`;
+    };
+    const skipT = (t) => { const m = recipeFor(String(t || ""), w, p.recipes || []); return !!m && plan.skip.has(m.id); };
+    const store = (p.storage || []).filter((x) => !skipT(x.what));
+    const storage = store.length ? `<div class="section-title">Was wohin kommt</div><div class="card"><table class="storage">${store.map((x) => `<tr><td>${esc(x.what)}</td><td>${esc(x.where)}<div class="small muted">${esc(x.until || "")}</div></td></tr>`).join("")}</table></div>` : "";
+    const days = ss.map((s, gi) => `${multi ? `<h2 class="section-title pb-day">${esc(s.name)}, ${dmShort(s.iso)}${s.dur ? `<small>${esc(s.dur)}</small>` : ""}</h2>` : ""}${ctrl(s, gi)}${tlFor(s, gi)}`).join("");
+    const nAll = sessKeys.reduce((n, x) => n + x.keys.length, 0), nDone = sessKeys.reduce((n, x) => n + x.keys.filter((k) => D[k]).length, 0);
     if (done) {
-      // Fertig: oben die Bestätigung, gleich darunter „Was wohin kommt“, die Zeitleiste zugeklappt ganz unten
-      const when = B.end ? `um ${hm(B.end)} Uhr` : B.start ? `gestartet um ${hm(B.start)} Uhr` : "";
-      h += `<div class="card prep-done"><span class="pd-ico"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><b>Vorkochen erledigt</b><p>${nDone >= n ? `Alle ${n} Schritte abgehakt` : nDone ? `${nDone} von ${n} Schritten abgehakt` : "Der Vorkoch-Tag ist vorbei"}${when ? ` · ${esc(when)}` : ""}. Jetzt zählt nur noch, was wohin kommt.</p></div></div>`;
+      const ends = Object.values(sess).map((v) => v && v.end).filter(Boolean), endT = B.end || (ends.length ? Math.max(...ends) : 0);
+      const when = endT ? `um ${hm(endT)} Uhr` : "";
+      h += `<div class="card prep-done"><span class="pd-ico"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><b>Vorkochen erledigt</b><p>${nAll && nDone >= nAll ? `Alle ${nAll} Schritte abgehakt` : nDone ? `${nDone} von ${nAll} Schritten abgehakt` : "Der Vorkoch-Tag ist vorbei"}${when ? ` · ${esc(when)}` : ""}. Jetzt zählt nur noch, was wohin kommt.</p></div></div>`;
       h += storage;
-    } else if (p.intro) h += `<p>${esc(p.intro)}</p>`;
-    if (done) { /* kein Start- oder Live-Block mehr */ }
-    else if (!B.start) h += `<div class="card prep-go"><button class="btn primary big" data-act="block-start">${PLAY}Jetzt mit dem Vorkochen starten</button><p class="small muted" style="margin:10px 0 0">Die Zeitleiste bekommt dann echte Uhrzeiten, der aktuelle Schritt wird markiert. Erledigtes antippen zum Abhaken.</p></div>`;
-    else {
-      const nx = nextI >= 0 ? B.start + off(p.timeline[nextI].t) : 0;
-      h += `<div class="card today live"><div class="spread"><div><span class="kick"><i></i>Gestartet um ${hm(B.start)}</span><b class="nexttime">${nextI >= 0 ? `Als Nächstes um ${hm(nx)}` : "Letzter Schritt erreicht"}</b>${nextI >= 0 ? `<p>in ${Math.max(0, Math.ceil((nx - Date.now()) / 60000))} Min.: ${esc(excerpt(p.timeline[nextI].text, 80))}</p>` : ""}</div><button class="btn small light" data-act="block-reset">Neu starten</button></div>`;
-      h += `<div class="set-row"><span>Bei jedem Zeitpunkt mit Ton erinnern</span><label class="switch"><input type="checkbox" data-act="block-beep" ${B.beep ? "checked" : ""}><span></span></label></div>`;
-      h += `<button class="btn small" style="margin-top:10px" data-act="block-finish"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Vorkochen ist fertig</button></div>`;
+    } else {
+      h += plan.custom ? `<p>Deine Reihenfolge, Rezept für Rezept${plan.skip.size ? ` – ohne ${[...plan.skip].map((id) => w.recipes[id] && shortTitle(w.recipes[id].title)).filter(Boolean).map(esc).join(", ")}` : ""}.</p>` : p.intro ? `<p>${esc(p.intro)}</p>` : "";
+      h += editor() + days;
     }
-    if (!done) h += tl;
-    // Auch Rezepte, die nur in der Zeitleiste vorkommen (z. B. „Kartoffeln fürs Gratin“), hier verlinken
-    const blockIds = [...new Set([...(p.recipes || []), ...p.timeline.map((x) => (recipeFor(x.text, w, p.recipes || []) || {}).id).filter(Boolean)])];
-    if (blockIds.length) {
-      h += `<h2 class="section-title">Rezepte im Vorkoch-Block</h2><ul class="r-list">${blockIds.map((id) => {
-        const r = w.recipes[id]; return r ? `<li class="${tone(r.tags) ? "t-" + tone(r.tags) : ""}"><a href="#/r/w:${weekId}:${id}"><b>${esc(r.title)}</b><span class="small muted">${(p.recipes || []).includes(id) ? esc(p.recipeNote || "") : "Rezept mit allen Mengen öffnen"}</span></a></li>` : "";
+    const blockIds = plan.order.filter((id) => !plan.skip.has(id));
+    if (blockIds.length || plan.skip.size) {
+      h += `<h2 class="section-title">Rezepte im Vorkoch-Block</h2><ul class="r-list">${[...blockIds, ...plan.skip].map((id) => {
+        const r = w.recipes[id], sk = plan.skip.has(id), x = plan.recs.find((y) => y.id === id) || {};
+        return r ? `<li class="${tone(r.tags) ? "t-" + tone(r.tags) : ""}${sk ? " pb-out" : ""}"><a href="#/r/w:${esc(wid)}:${esc(id)}"><b>${esc(r.title)}</b><span class="small muted">${sk ? `Nicht vorkochen – ${x.eat ? `am ${esc(x.eat)}` : "am Tag"} frisch kochen` : (p.recipes || []).includes(id) && !plan.changed ? esc(p.recipeNote || "") : "Rezept mit allen Mengen öffnen"}</span></a></li>` : "";
       }).join("")}</ul>`;
     }
     if (!done) h += storage;
-    else {
-      h += `<details class="card tl-fold"><summary><b>Zeitleiste ansehen</b><span class="small muted">${n} Schritte${nDone ? `, ${nDone} abgehakt` : ""}</span></summary>${p.intro ? `<p class="small muted">${esc(p.intro)}</p>` : ""}${tl}${B.start || B.end ? `<button class="btn small ghost" data-act="block-reset">Block neu starten</button>` : ""}</details>`;
-    }
+    else h += `<details class="card tl-fold"><summary><b>Zeitleiste ansehen</b><span class="small muted">${nAll} Schritte${nDone ? `, ${nDone} abgehakt` : ""}</span></summary>${p.intro && !plan.custom ? `<p class="small muted">${esc(p.intro)}</p>` : ""}${ss.map((s, gi) => `${multi ? `<h3 class="pb-day">${esc(s.name)}, ${dmShort(s.iso)}</h3>` : ""}${tlFor(s, gi)}`).join("")}${edit && (Object.keys(sess).length || B.end) ? `<button class="btn small ghost" data-act="block-reset">Block neu starten</button>` : ""}</details>`;
     view.innerHTML = h;
+    if (edit && Date.now() - (pbLast[wid] || 0) > 60000) { pbLast[wid] = Date.now(); syncPrepCfg(wid).then((ch) => { if (ch && location.hash.startsWith("#/vorkochen")) rerenderSoft(); }); }
+  }
+  /* Auswahl speichern: sofort auf dem Gerät, gleich danach im privaten Repo (für den Buddy und die anderen Geräte) */
+  let pbTimer = null;
+  function prepCfgSet(wid, order, skip) {
+    S.prepCfg = S.prepCfg || {};
+    S.prepCfg[wid] = { order, skip, at: new Date().toISOString(), dirty: 1 };
+    save(); clearTimeout(pbTimer); pbTimer = setTimeout(() => syncPrepCfg(wid), 2500);
+  }
+  async function syncPrepCfg(wid) {
+    if (embedded || !ablage.privat || !dataReady() || !ghToken()) return false;
+    try {
+      for (let n = 0; n < 3; n++) {
+        const L = S.prepCfg && S.prepCfg[wid];
+        const r = await gh("GET", PREP_PATH(wid), null, DATA_REPO), R = r ? JSON.parse(b64d(r.content)) : null;
+        const take = () => { S.prepCfg = S.prepCfg || {}; S.prepCfg[wid] = { order: R.order || [], skip: R.skip || [], at: R.at }; save(); return true; };
+        if (R && R.at && Array.isArray(R.order) && (!L || R.at > L.at)) return take(); // anderes Gerät war später dran
+        if (!L || !L.dirty) return false;
+        const w = await week(wid), titles = {};
+        for (const id of [...L.order, ...L.skip]) if (w.recipes[id]) titles[id] = w.recipes[id].title;
+        const body = { info: PREP_INFO, week: wid, order: L.order, skip: L.skip, titles, at: L.at, updated: new Date().toISOString() };
+        try {
+          await gh("PUT", PREP_PATH(wid), { message: `Koch-App: Vorkoch-Block KW ${w.week.kw}`, content: b64e(JSON.stringify(body, null, 1) + "\n"), ...(r ? { sha: r.sha } : {}) }, DATA_REPO);
+          if (S.prepCfg[wid] && S.prepCfg[wid].at === L.at) delete S.prepCfg[wid].dirty;
+          save(); syncMark(true);
+          if (location.hash.startsWith("#/vorkochen")) rerenderSoft();
+          return false;
+        } catch (e) { if (e.code === 409 || e.code === 422) continue; throw e; }
+      }
+    } catch (e) { syncMark(false, e); }
+    return false;
+  }
+  document.addEventListener("toggle", (e) => { if (e.target && e.target.matches && e.target.matches("details[data-pbedit]")) prepEditOpen = e.target.open; }, true);
+  async function prepEdit(kind, arg) {
+    const wid = prepWid();
+    if (!prepEditable(wid)) { toast("Umstellen geht nur in der aktuellen Planwoche"); return; }
+    const w = await week(wid), plan = prepPlan(w, wid), order = plan.order.slice(), skip = new Set(plan.skip);
+    if (kind === "move") {
+      const [id, dir] = arg.split("|"), x = plan.recs.find((y) => y.id === id);
+      if (!x || (S.block[wid] && S.block[wid].sess && S.block[wid].sess[x.k] && S.block[wid].sess[x.k].start)) return;
+      const same = order.filter((y) => { const r = plan.recs.find((z) => z.id === y); return r && r.k === x.k && !skip.has(y); });
+      const i = same.indexOf(id), j = i + (+dir);
+      if (i < 0 || j < 0 || j >= same.length) return;
+      const a = order.indexOf(same[i]), b = order.indexOf(same[j]);
+      [order[a], order[b]] = [order[b], order[a]];
+    } else if (kind === "skip") {
+      const x = plan.recs.find((y) => y.id === arg) || { id: arg, k: "" };
+      if (S.block[wid] && S.block[wid].sess && S.block[wid].sess[x.k] && S.block[wid].sess[x.k].start) return;
+      if (skip.has(arg)) skip.delete(arg); else skip.add(arg);
+      if (!order.includes(arg)) order.push(arg);
+      const r = w.recipes[arg];
+      toast(skip.has(arg) ? `${shortTitle(r ? r.title : "Rezept")}: nicht vorkochen` : `${shortTitle(r ? r.title : "Rezept")}: wieder im Vorkoch-Block`);
+    } else if (kind === "default") {
+      prepCfgSet(wid, prepRecipes(w).map((x) => x.id), []); toast("Vorschlag vom Buddy wiederhergestellt"); rerenderSoft(); return;
+    }
+    prepEditOpen = true;
+    prepCfgSet(wid, order, [...skip]);
+    rerenderSoft();
+  }
+  function prepStart(k) {
+    const wid = prepWid(); if (!prepEditable(wid)) return;
+    const B = (S.block[wid] = S.block[wid] || {}); B.done = B.done || {}; B.sess = B.sess || {};
+    B.sess[k] = { start: Date.now() }; delete B.end; delete B.start;
+    prepEditOpen = false; save(); updateWake(); if (B.beep) blockTimers(true); rerenderSoft();
+  }
+  async function prepFinish(k) {
+    const wid = prepWid(), B = S.block[wid]; if (!B || !prepEditable(wid)) return;
+    B.sess = B.sess || {}; B.sess[k] = { ...(B.sess[k] || { start: Date.now() }), end: Date.now() };
+    const w = await week(wid), ss = prepSessions(w), all = ss.every((s) => B.sess[s.k] && B.sess[s.k].end);
+    if (all) B.end = Date.now();
+    blockTimers(false); save(); updateWake();
+    toast(all ? "Vorkochen fertig – super!" : `${DAY_LONG(ss.find((s) => s.k === k) ? ss.find((s) => s.k === k).iso : today())} fertig – super!`);
+    window.scrollTo(0, 0); rerenderSoft();
+  }
+  async function prepReset(k) {
+    const wid = prepWid(), B = S.block[wid]; if (!B || !prepEditable(wid)) return;
+    const w = await week(wid), sk = prepSessKeys(prepPlan(w, wid)).find((x) => x.k === k);
+    if (k == null) { delete S.block[wid]; }
+    else { if (B.sess) delete B.sess[k]; delete B.start; delete B.end; if (sk && B.done) sk.keys.forEach((x) => delete B.done[x]); }
+    blockTimers(false); save(); updateWake(); rerenderSoft();
+  }
+  async function prepToggle(key) {
+    const wid = prepWid(); if (!prepEditable(wid)) return false;
+    const B = (S.block[wid] = S.block[wid] || {}); B.done = B.done || {};
+    if (B.done[key]) delete B.done[key]; else B.done[key] = 1;
+    save();
+    const w = await week(wid), sk = prepSessKeys(prepPlan(w, wid)), x = sk.find((y) => y.keys.includes(key));
+    if (x && x.keys.every((k) => B.done[k]) && !(B.sess && B.sess[x.k] && B.sess[x.k].end)) { await prepFinish(x.k); return true; }
+    return !!B.done[key];
   }
   function blockTimers(beep) {
-    const B = S.block[weekId];
-    S.timers = S.timers.filter((t) => !(t.ctx || "").startsWith(`block:${weekId}:`));
-    if (beep && B && B.start) {
-      week().then((w) => {
-        (w.prep.timeline || []).forEach((x, i) => {
-          const [a, b] = x.t.split(":").map(Number), at = B.start + (a * 60 + b) * 60000;
-          if (at > Date.now() + 5000) addTimer({ title: "Vorkochen", sub: x.text, label: `+${x.t}`, ctx: `block:${weekId}:${i}`, endAt: at, min: (at - Date.now()) / 1000 }, true);
+    const wid = prepWid(), run = prepRun(wid);
+    S.timers = S.timers.filter((t) => !(t.ctx || "").startsWith("block:"));
+    if (beep && run) {
+      week(wid).then((w) => {
+        const plan = prepPlan(w, wid), s = plan.ss.find((x) => x.k === run.k);
+        if (!plan.custom && s) s.items.forEach((it) => {
+          const at = run.start + it.min * 60000;
+          if (at > Date.now() + 5000) addTimer({ title: "Vorkochen", sub: String(it.x.text || ""), label: `+${offTxt(it.min)}`, ctx: `block:${wid}:${it.i}`, endAt: at, min: (at - Date.now()) / 1000 }, true);
         });
         save(); renderDock(); scheduleTimers();
       });
@@ -1934,7 +2210,7 @@
     return unrated(true);
   }
   function maybeReview() {
-    if (inCooking || !$("#alarm").hidden || (!$("#sheet").hidden && !$("#sheet").dataset.review) || (S.block[weekId] && S.block[weekId].start && !S.block[weekId].end && location.hash.startsWith("#/vorkochen"))) return;
+    if (inCooking || !$("#alarm").hidden || (!$("#sheet").hidden && !$("#sheet").dataset.review) || (location.hash.startsWith("#/vorkochen") && prepRun(prepWid()))) return;
     if (!S.settings.toured && !embedded) return;
     if (!starsReady && !embedded) return;
     const list = reviewDue();
@@ -3936,8 +4212,7 @@ await new Function("return (async () => {\\n" + code + "\\n})()")();
   /* ---------- Bildschirm an lassen ---------- */
   let wakeLock = null;
   async function updateWake() {
-    const B = S.block[weekId];
-    const want = inCooking || S.timers.some((t) => t.state === "run" || t.state === "done") || (B && B.start && !B.end && Date.now() - B.start < 4 * 3600000 && location.hash.startsWith("#/vorkochen"));
+    const want = inCooking || S.timers.some((t) => t.state === "run" || t.state === "done") || (location.hash.startsWith("#/vorkochen") && prepRunning(prepWid()));
     if (want && !wakeLock && "wakeLock" in navigator && document.visibilityState === "visible") {
       try {
         wakeLock = await navigator.wakeLock.request("screen");
@@ -3985,7 +4260,7 @@ await new Function("return (async () => {\\n" + code + "\\n})()")();
     unlockAudio();
     const tab = e.target.closest("#nav a");
     if (tab) { e.preventDefault(); tabTo(tab.getAttribute("href")); return; }
-    let el = e.target.closest("[data-act],[data-start],[data-timer-open],[data-ing],[data-prep],[data-rem],[data-cl],[data-clfold],[data-tl],[data-go],[data-jump],[data-expand],[data-jumpday],[data-week],[data-portion],[data-tag],[data-alarm],[data-tadd],[data-tact],[data-quick],[data-swapopen],[data-swapto],[data-unswap],[data-bringopen],[data-bringmail],[data-bringdone],[data-swipe],[data-rerate],[data-star],[data-kid],[data-starskip],[data-notesave],[data-noteedit],[data-notedel],[data-ekedit],[data-ekinc],[data-ekopen],[data-freeze],[data-vprint],[data-vtake],[data-vopen],[data-density],[data-kmedit],[data-kminc],[data-kmcart],[data-ogb],[data-ogtm],[data-ogpic]");
+    let el = e.target.closest("[data-act],[data-start],[data-timer-open],[data-ing],[data-prep],[data-rem],[data-cl],[data-clfold],[data-tl],[data-go],[data-jump],[data-expand],[data-jumpday],[data-week],[data-portion],[data-tag],[data-alarm],[data-tadd],[data-tact],[data-quick],[data-prepweek],[data-pbstart],[data-pbfinish],[data-pbreset],[data-pbmove],[data-pbskip],[data-swapopen],[data-swapto],[data-unswap],[data-bringopen],[data-bringmail],[data-bringdone],[data-swipe],[data-rerate],[data-star],[data-kid],[data-starskip],[data-notesave],[data-noteedit],[data-notedel],[data-ekedit],[data-ekinc],[data-ekopen],[data-freeze],[data-vprint],[data-vtake],[data-vopen],[data-density],[data-kmedit],[data-kminc],[data-kmcart],[data-ogb],[data-ogtm],[data-ogpic]");
     if (el && !el.closest("#view, #dock, #sheet, #alarm, #upd, #newsbar")) el = null; // nie den Seitenrahmen als Knopf werten
     if (!el) { if (e.target.id === "sheet") { if ($("#sheet").dataset.tour) endTour(); else if ($("#sheet").dataset.review) toast("Erst noch die Sterne vergeben – oder „Gab's nicht“ antippen"); else if ($("#sheet").dataset.news) newsEnd(false); else if (reviewList) drawReview(); else closeSheet(); } return; }
     const d = el.dataset, view = $("#view");
@@ -4003,11 +4278,18 @@ await new Function("return (async () => {\\n" + code + "\\n})()")();
     if (d.cl) { const [i, j] = d.cl.split(":"); el.classList.toggle("on", toggle("check", `${weekId}:${i}`, j)); clDone(el); return; }
     if (d.clfold) { const open = el.closest(".card.cl").classList.toggle("folded") === false; clOpen[d.clfold] = open ? 1 : 0; el.setAttribute("aria-expanded", open); return; }
     if (d.tl != null) {
-      const B = (S.block[weekId] = S.block[weekId] || {}); B.done = B.done || {}; if (B.done[d.tl]) delete B.done[d.tl]; else B.done[d.tl] = 1; save(); el.classList.toggle("on");
-      const w = await week();
-      if (!B.end && w.prep && Object.keys(B.done).length >= (w.prep.timeline || []).length) { B.end = Date.now(); blockTimers(false); save(); updateWake(); toast("Vorkochen fertig – super!"); window.scrollTo(0, 0); rerenderSoft(); }
+      if (!prepEditable(prepWid())) return;
+      el.classList.toggle("on");
+      await prepToggle(d.tl);
+      if (location.hash.startsWith("#/vorkochen") && $("#view .tl.cust")) rerenderSoft(); // „Jetzt dran“ springt weiter
       return;
     }
+    if (d.prepweek) { prepSel = d.prepweek === prepActiveId() ? null : d.prepweek; prepEditOpen = false; rerenderSoft(); window.scrollTo(0, 0); return; }
+    if (d.pbstart != null) { prepStart(d.pbstart); return; }
+    if (d.pbfinish != null) { prepFinish(d.pbfinish); return; }
+    if (d.pbreset != null) { prepReset(d.pbreset); return; }
+    if (d.pbmove) { prepEdit("move", d.pbmove); return; }
+    if (d.pbskip) { prepEdit("skip", d.pbskip); return; }
     if (d.go != null) { const ref = view.dataset.ref; S.cook[ref] = { ...(S.cook[ref] || { start: Date.now() }), step: +d.go }; cookRef = null; save(); navTo(`#/k/${ref}`, "push"); return; }
     if (d.jump != null) { cookStep = +d.jump; showList = false; S.cook[cookRef].step = cookStep; save(); drawCook(view, await getRecipe(cookRef), cookRef); window.scrollTo(0, 0); return; }
     if (d.expand) { if (!view.querySelector(`.today [data-expand="${d.expand}"]`)) { expanded[d.expand] = !expanded[d.expand]; rerenderSoft(); } return; }
@@ -4158,9 +4440,8 @@ await new Function("return (async () => {\\n" + code + "\\n})()")();
       case "cook-restart": delete S.steps[cookRef]; delete S.ing[cookRef]; S.cook[cookRef] = { start: Date.now(), step: 0 }; cookStep = 0; save(); drawCook(view, await getRecipe(cookRef), cookRef); break;
       case "og-page": ogPages(view.dataset.ref).catch((e) => toast(e.message)); break;
       case "reset-recipe": { const ref = view.dataset.ref; ["steps", "ing", "prep", "cook"].forEach((k) => delete S[k][ref]); if (cookRef === ref) cookRef = null; save(); rerenderSoft(); toast("Zurückgesetzt"); break; }
-      case "block-start": S.block[weekId] = { start: Date.now(), done: {}, beep: false }; save(); updateWake(); rerenderSoft(); break;
-      case "block-finish": { const B = (S.block[weekId] = S.block[weekId] || {}); B.end = Date.now(); blockTimers(false); save(); updateWake(); toast("Vorkochen fertig – super!"); window.scrollTo(0, 0); rerenderSoft(); break; }
-      case "block-reset": blockTimers(false); delete S.block[weekId]; save(); rerenderSoft(); break;
+      case "block-reset": prepReset(null); break;
+      case "pb-default": prepEdit("default"); break;
       case "new-timer": newTimerSheet(); break;
       case "quick-go": { const m = parseFloat(($("[data-qmin]") || {}).value); if (m > 0) { askNotify(); addTimer({ min: m * 60, title: ($("[data-qlabel]").value || "Timer").trim(), label: `${fmt(m)} Min.` }); closeSheet(); } break; }
       case "install": if (installEvt) { installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; rerenderSoft(); } break;
@@ -4196,7 +4477,7 @@ await new Function("return (async () => {\\n" + code + "\\n})()")();
   document.addEventListener("change", (e) => {
     const el = e.target;
     if (el.dataset.eat) { S.eat[el.dataset.eat] = el.value; save(); getRecipe(el.dataset.eat).then((r) => ($("#plan-out").innerHTML = planText(r, el.value))); }
-    if (el.dataset.act === "block-beep") { S.block[weekId].beep = el.checked; save(); unlockAudio(); askNotify(); blockTimers(el.checked); }
+    if (el.dataset.act === "block-beep") { const B = (S.block[prepWid()] = S.block[prepWid()] || {}); B.beep = el.checked; save(); unlockAudio(); askNotify(); blockTimers(el.checked); }
   });
   document.addEventListener("input", (e) => { if (e.target.dataset.search != null) { filter.q = e.target.value; drawList($("#view")); } if (e.target.dataset.notein) noteDraft[e.target.dataset.notein] = e.target.value; if (e.target.dataset.msgin != null) msgDraft = e.target.value; });
 
@@ -4309,5 +4590,5 @@ await new Function("return (async () => {\\n" + code + "\\n})()")();
   route().then(() => {
     if (!S.settings.toured && !embedded && $("#alarm").hidden) setTimeout(() => { if ($("#sheet").hidden) showTour(0); }, 500); if (S.timers.length) { scheduleTimers(); if (S.timers.some((t) => t.state === "done")) showAlarm(); } });
   // Live-Anzeige im Vorkoch-Block jede halbe Minute auffrischen
-  setInterval(() => { if (location.hash.startsWith("#/vorkochen") && S.block[weekId] && !S.block[weekId].end && !$("details.tl-fold") && $("#sheet").hidden) rerenderSoft(); }, 30000);
+  setInterval(() => { if (location.hash.startsWith("#/vorkochen") && prepRun(prepWid()) && !$("details.tl-fold") && !$("details.pb-edit[open]") && $("#sheet").hidden) rerenderSoft(); }, 30000);
 })();

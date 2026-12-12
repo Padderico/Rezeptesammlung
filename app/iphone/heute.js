@@ -97,7 +97,10 @@ function prepOn(iso, D) {
   const key = dm(iso).replace(/^(\d)\./, "0$1.").replace(/\.(\d)\.$/, ".0$1.");
   for (const w of D.weeks) {
     const p = w.data.prep;
-    if (p && p.when && (p.when.includes(key) || p.when.includes(dm(iso)))) return { title: p.title || "Vorkoch-Block", dur: (p.when.split("·")[1] || "").trim() };
+    if (!p || !p.when) continue;
+    // „Samstag, 12.12. · ca. 1¾ Std. · Sonntag, 13.12. · ca. 2 Std.“: die Dauer steht hinter dem passenden Tag
+    const parts = p.when.split(/\s+·\s+/), has = (x, k) => new RegExp("(^|\\D)" + k.replace(/\./g, "\\.")).test(x), j = parts.findIndex((x) => has(x, key) || has(x, dm(iso)));
+    if (j >= 0) return { title: p.title || "Vorkoch-Block", dur: parts[j + 1] && !/\d\.\d{1,2}\./.test(parts[j + 1]) ? parts[j + 1].trim() : "" };
   }
   return null;
 }

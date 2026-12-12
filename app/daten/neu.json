@@ -8,7 +8,9 @@
    "schritte": [
     { "ico": "bell", "t": "Bald verbrauchen", "x": "Zwei Wochen bevor eine Dose aus dem Gefrierschrank ihr „verbrauchen bis“ erreicht, steht oben in der Woche „Bald verbrauchen“ – mit einer Idee, was du daraus kochen kannst. Am Reiter Rezepte leuchtet dann ein Punkt. „Gesehen“ blendet den Hinweis aus.", "ziel": "#/vorrat", "zeige": ".rec-switch" },
     { "ico": "plate", "t": "Teller aus eurem Vorrat", "x": "In Entdecken liegen vorne bis zu 3 Teller, die der Buddy aus Gefrierschrank und Vorratskammer zusammenstellt: Fleisch oder Fisch, eine Beilage und Gemüse. Die Schneeflocke zeigt, was eingefroren ist, „+“ kommt frisch dazu. Nach oben wischen, dann plant der Buddy den Teller ein.", "ziel": "#/entdecken", "zeige": "#deck" },
-    { "ico": "cal", "t": "Nur noch 10 am Tag", "x": "Entdecken hat jetzt höchstens 10 Gerichte pro Tag statt 20 – die Vorrats-Teller mitgezählt.", "ziel": "#/entdecken", "zeige": "#swcount" }
+    { "ico": "cal", "t": "Nur noch 10 am Tag", "x": "Entdecken hat jetzt höchstens 10 Gerichte pro Tag statt 20 – die Vorrats-Teller mitgezählt.", "ziel": "#/entdecken", "zeige": "#swcount" },
+    { "ico": "pot", "t": "Vorkochen in deiner Reihenfolge", "x": "Im Reiter Vorkochen legst du unter „Reihenfolge und Auswahl“ fest, womit du anfängst, und nimmst raus, was du nicht vorbereiten willst – zum Beispiel den Pfannkuchenteig. Der Block zeigt sich dann Rezept für Rezept, und der Buddy rechnet den Zeitplan danach neu.", "ziel": "#/vorkochen", "zeige": ".pb-edit" },
+    { "ico": "timer", "t": "Nur die aktuelle Woche, Zeiten stimmen", "x": "Starten und umstellen geht nur beim Vorkoch-Block der aktuellen Planwoche, ältere Wochen sind nur zum Nachlesen. Wird an zwei Tagen vorgekocht, startest du jeden Tag für sich – mit richtigen Uhrzeiten.", "ziel": "#/vorkochen", "zeige": ".wk-seg" }
    ]
   },
   {
