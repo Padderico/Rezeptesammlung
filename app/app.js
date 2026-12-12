@@ -525,6 +525,7 @@
     html += planMissingBanner();
     html += actionBanners(ups, "todo");
     html += msgBanner();
+    try { html += vrSoonBanner(); } catch (e) { logError("Bald verbrauchen", e.message, e.stack); }
     if (installEvt && S.settings.installHint && !standalone()) {
       html += `<div class="banner"><p>Als App auf dem Handy installieren?</p><button class="btn small" data-act="install">Installieren</button><button class="icon-btn" style="width:40px;height:40px;background:transparent;border:0;color:inherit" data-act="nohint" aria-label="Ausblenden">${CLOSE}</button></div>`;
     }
@@ -1179,6 +1180,8 @@
     let n = 0;
     try { n = (await bringUpdates()).length; } catch (e) { n = 0; }
     const a = $('#nav a[data-nav="woche"]'); if (a) a.classList.toggle("dot", n > 0);
+    let soon = 0; try { soon = vrSoon().length; } catch (e) { soon = 0; }
+    const r = $('#nav a[data-nav="rezepte"]'); if (r) r.classList.toggle("dot", soon > 0);
   }
   function bringMailSheet(key) {
     const u = shownUpdates.find((x) => x.key === key);
@@ -1490,12 +1493,14 @@
   }
 
   /* ---------- Entdecken: Gerichte bewerten wie bei Tinder ----------
-     Jeden Tag 20 Gerichte: rechts = lecker, links = lieber nicht, hoch = unbedingt bald (Stern).
+     Jeden Tag höchstens 10 Gerichte: rechts = lecker, links = lieber nicht, hoch = unbedingt bald (Stern).
+     Ganz vorne bis zu 3 Teller aus dem eigenen Vorrat (Gefrierschrank, Vorratskammer) – siehe vorratCombos().
      Die Stapel stellt der Buddy (Antwort-Aufgabe) in daten/ideen.json unter days zusammen – immer für den nächsten Tag,
      sobald heute geswiped wurde. Fehlt einer, mischt die App selbst aus dem Ideen-Pool und der Rezeptesammlung.
      Bewertungen gehen (ohne Namen) nach geschmack/bewertungen.json im Rezept-Repo; die Aufgaben lesen sie für künftige Pläne. */
   const TASTE_PATH = "/contents/geschmack/bewertungen.json";
-  const TASTE_INFO = "Bewertungen aus dem Kochbuddy (Tab Entdecken). v: super = unbedingt bald einplanen, like = mag ich, nope = lieber nicht. Schlüssel: i:<id> = Idee aus app/daten/ideen.json, a:<slug> = Rezept aus rezepte/.";
+  const TASTE_INFO = "Bewertungen aus dem Kochbuddy (Tab Entdecken). v: super = unbedingt bald einplanen, like = mag ich, nope = lieber nicht. Schlüssel: i:<id> = Idee aus app/daten/ideen.json, a:<slug> = Rezept aus rezepte/, v:<teile> = Teller aus dem Vorrat (x = Bestandteile: r Rolle eiweiss/satt/gemuese/sosse, n Name, q gefrierschrank/kammer/frisch, bis = verbrauchen bis).";
+  const DECK_N = 10, VC_MAX = 3;
   const SKIP_SLUGS = new Set(["frischkaese-gemuese-wraps", "kuerbissuppe-aus-dem-gefrierschrank", "spinat-kaese-frittata-aus-der-heissluftfritteuse"]);
   const HEART = '<svg class="ico" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10z" fill="currentColor"/></svg>';
   const STAR = '<svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z" fill="currentColor"/></svg>';
@@ -1507,7 +1512,7 @@
     tomate: ["#C73A26", "#EC6A40"], kuerbis: ["#D9640F", "#F3973A"], kartoffel: ["#B5843A", "#DDB462"], nudel: ["#D29D1E", "#EEC758"], reis: ["#7E9567", "#AAC08F"],
     fisch: ["#2A6894", "#4C95C6"], huhn: ["#B86A22", "#DE9545"], rind: ["#862C28", "#B5473F"], wurst: ["#9C4234", "#C76650"], gemuese: ["#C8661E", "#EC9B48"],
     blatt: ["#2D7539", "#4F9F59"], kaese: ["#D6A928", "#F0D06A"], suppe: ["#A84F2B", "#D2794A"], auflauf: ["#92542A", "#C27C45"], brot: ["#9B6B36", "#C99758"],
-    suess: ["#B84A6D", "#E07D9C"], pilz: ["#6E5E4E", "#9C8A74"], bohne: ["#5F7333", "#8CA552"],
+    suess: ["#B84A6D", "#E07D9C"], pilz: ["#6E5E4E", "#9C8A74"], bohne: ["#5F7333", "#8CA552"], vorrat: ["#1D5A70", "#4F9DB8"],
   };
   const FOOD = {
     tomate: '<circle class="f" cx="60" cy="68" r="34"/><path class="s" d="M60 36l-9-8M60 36l9-8M60 36V24M60 36l-13 3M60 36l13 3"/><path class="s" d="M42 62q3-11 14-15"/>',
@@ -1562,8 +1567,10 @@
     ]);
     const ideas = (idea.ideas || []).filter((x) => x && x.id && x.t).map((x) => ({ id: "i:" + x.id, t: x.t, d: x.d || "", tags: x.tags || [], min: x.min, art: FOOD[x.art] ? x.art : artFor(x.t), src: "idee" }));
     const recipes = (recs || []).filter((r) => !SKIP_SLUGS.has(r.slug) && !(r.tags || []).includes("Vorrat")).map((r) => ({ id: "a:" + r.slug, t: r.title, d: r.last ? `Gab es bei euch zuletzt in ${r.last}. Wieder einplanen?` : "", tags: r.tags || [], min: r.total, art: artFor(r.title), src: "rezept", slug: r.slug }));
-    const all = [...ideas, ...recipes];
-    return { ideas, recipes, all, byId: new Map(all.map((x) => [x.id, x])), days: idea.days || {}, planned: (plan && plan.items) || {} };
+    let combos = [];
+    try { combos = vorratCombos(); } catch (e) { logError("Vorrat kombinieren", e.message, e.stack); }
+    const all = [...combos, ...ideas, ...recipes];
+    return { ideas, recipes, combos, all, byId: new Map(all.map((x) => [x.id, x])), days: idea.days || {}, planned: (plan && plan.items) || {} };
   }
   function seeded(str) { let h = 2166136261 >>> 0; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return () => { h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h / 4294967296; }; }
   const shuffled = (arr, rnd) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -1572,24 +1579,55 @@
     const T = taste(), day = today(), ok = (ids) => (ids || []).map((id) => (String(id).includes(":") ? String(id) : "i:" + id)).filter((id) => pool.byId.has(id));
     if (pool.days[day] && ok(pool.days[day]).length) return { ids: ok(pool.days[day]), by: "buddy", key: day };
     const older = Object.keys(pool.days).filter((k) => k < day).sort().reverse();
-    for (const k of older) { const ids = ok(pool.days[k]); if (ids.length && ids.some((id) => !T.r[id])) return { ids, by: "buddy", key: k }; }
+    for (const k of older) { const ids = ok(pool.days[k]), shown = ids.slice(0, Math.max(0, DECK_N - ((T.vn || {})[k] || 0))); if (shown.length && shown.some((id) => !T.r[id])) return { ids, by: "buddy", key: k }; }
     if (T.deck && T.deck.day === day && !T.deck.extra) return { ids: ok(T.deck.ids), by: "app", key: day, reask: T.deck.reask || [] };
     const rnd = seeded("kochbuddy-" + day);
     const fresh = (x) => !T.r[x.id] || T.r[x.id].day === day; // heute Bewertetes bleibt drin, damit alle Geräte denselben Stapel haben
     const fi = shuffled(pool.ideas.filter(fresh), rnd), fr = shuffled(pool.recipes.filter(fresh), rnd);
-    const nI = Math.min(fi.length, 20 - Math.min(4, fr.length)), nR = Math.min(fr.length, 20 - nI);
+    const nI = Math.min(fi.length, DECK_N - Math.min(2, fr.length)), nR = Math.min(fr.length, DECK_N - nI);
     let ids = shuffled([...fi.slice(0, nI), ...fr.slice(0, nR)], rnd).map((x) => x.id), reask = [];
-    if (ids.length < 20) { // alles bewertet: lange zurückliegende „Lecker“/„Unbedingt“ nochmal fragen
-      const old = pool.all.filter((x) => T.r[x.id] && T.r[x.id].v !== "nope" && Date.now() - new Date(T.r[x.id].at).getTime() > 21 * 86400000).sort((a, b) => (T.r[a.id].at < T.r[b.id].at ? -1 : 1)).slice(0, 20 - ids.length).map((x) => x.id);
+    if (ids.length < DECK_N) { // alles bewertet: lange zurückliegende „Lecker“/„Unbedingt“ nochmal fragen
+      const old = pool.all.filter((x) => x.src !== "vorrat" && T.r[x.id] && T.r[x.id].v !== "nope" && Date.now() - new Date(T.r[x.id].at).getTime() > 21 * 86400000).sort((a, b) => (T.r[a.id].at < T.r[b.id].at ? -1 : 1)).slice(0, DECK_N - ids.length).map((x) => x.id);
       ids = ids.concat(old); reask = old;
     }
     T.deck = { day, ids, reask }; save();
     return { ids, by: "app", key: day, reask };
   }
+  /* Teller aus dem Vorrat für heute: bis zu 3, je Fleisch/Fisch höchstens einer, für den Tag fest */
+  function vorratDeck(pool) {
+    const T = taste(), day = today();
+    const keep = T.vdeck && T.vdeck.day === day && (T.vdeck.ids.length || Object.values(T.r).some((r) => r.day === day));
+    if (keep) return T.vdeck.ids.filter((id) => pool.byId.has(id));
+    // je Fleisch/Fisch einer; eine Dose aus dem Gefrierschrank nur einmal; gleiche Beilagen möglichst nicht doppelt
+    const pk = new Set(), ids = [], usedF = new Set(), usedN = new Set();
+    while (ids.length < VC_MAX) {
+      let best = null, bestS = -Infinity;
+      for (const c of pool.combos || []) {
+        if (T.r[c.id] || pk.has(c.pk)) continue;
+        const rest = c.parts.slice(1);
+        if (rest.some((p) => p.q === "gefrierschrank" && usedF.has(p.f))) continue;
+        const sc = c.score - 12 * rest.filter((p) => usedN.has(vcSlug(p.n))).length;
+        if (sc > bestS) { best = c; bestS = sc; }
+      }
+      if (!best) break;
+      pk.add(best.pk); ids.push(best.id);
+      best.parts.forEach((p) => { if (p.f && p.q === "gefrierschrank") usedF.add(p.f); usedN.add(vcSlug(p.n)); });
+    }
+    const vn = { [day]: ids.length };
+    for (const [k, n] of Object.entries(T.vn || {})) if (k >= addDays(day, -30) && k !== day) vn[k] = n;
+    T.vdeck = { day, ids }; T.vn = vn; save();
+    return ids;
+  }
+  /* Der Stapel, den man sieht: erst die Vorrats-Teller, dann die Gerichte – zusammen höchstens 10 */
+  function dayDeck(pool) {
+    const main = mainDeck(pool), v = vorratDeck(pool);
+    const rest = main.ids.filter((id) => !v.includes(id)).slice(0, Math.max(0, DECK_N - v.length));
+    return { ...main, ids: [...v, ...rest], nv: v.length };
+  }
   function extraDeck(pool, n = 10) {
     const T = taste(), day = today();
     const rnd = seeded("kochbuddy-extra-" + day + "-" + Object.keys(T.r).length);
-    const ids = shuffled(pool.all.filter((x) => !T.r[x.id]), rnd).slice(0, n).map((x) => x.id);
+    const ids = shuffled(pool.all.filter((x) => !T.r[x.id] && x.src !== "vorrat"), rnd).slice(0, n).map((x) => x.id);
     T.extra = { day, ids }; save();
     return ids;
   }
@@ -1597,15 +1635,16 @@
   function rate(item, v) {
     const T = taste(), at = new Date().toISOString(), prev = T.r[item.id] ? { ...T.r[item.id] } : null;
     T.r[item.id] = { v, at, day: today() };
-    T.ops.push({ op: "set", id: item.id, v, at, t: item.t, tags: item.tags, src: item.src });
-    T.hist.push({ id: item.id, prev, t: item.t, tags: item.tags, src: item.src }); T.hist = T.hist.slice(-40);
-    S.settings.swiped = 1; save(); scheduleTastePush();
+    const x = item.parts ? item.parts.map((p) => ({ r: p.r, n: p.n, q: p.q, ...(p.bis ? { bis: p.bis } : {}) })) : undefined;
+    T.ops.push({ op: "set", id: item.id, v, at, t: item.t, tags: item.tags, src: item.src, ...(x ? { x } : {}) });
+    T.hist.push({ id: item.id, prev, t: item.t, tags: item.tags, src: item.src, ...(x ? { x } : {}) }); T.hist = T.hist.slice(-40);
+    S.settings.swiped = 1; if (item.src === "vorrat") S.settings.vcSeen = 1; save(); scheduleTastePush();
     if (navigator.vibrate && S.settings.vibrate) navigator.vibrate(v === "super" ? [12, 40, 12] : 12);
   }
   function undoRate() {
     const T = taste(), h = T.hist.pop();
     if (!h) return null;
-    if (h.prev) { T.r[h.id] = h.prev; T.ops.push({ op: "set", id: h.id, v: h.prev.v, at: h.prev.at, t: h.t, tags: h.tags, src: h.src }); }
+    if (h.prev) { T.r[h.id] = h.prev; T.ops.push({ op: "set", id: h.id, v: h.prev.v, at: h.prev.at, t: h.t, tags: h.tags, src: h.src, ...(h.x ? { x: h.x } : {}) }); }
     else { delete T.r[h.id]; T.ops.push({ op: "del", id: h.id }); }
     save(); scheduleTastePush(); return h.id;
   }
@@ -1634,7 +1673,7 @@
             const data = r ? JSON.parse(b64d(r.content)) : {};
             data.info = TASTE_INFO; data.items = data.items || {};
             const ops = T.ops.slice();
-            for (const o of ops) { if (o.op === "del") delete data.items[o.id]; else data.items[o.id] = { v: o.v, at: o.at, t: o.t, tags: o.tags, src: o.src }; }
+            for (const o of ops) { if (o.op === "del") delete data.items[o.id]; else data.items[o.id] = { v: o.v, at: o.at, t: o.t, tags: o.tags, src: o.src, ...(o.x ? { x: o.x } : {}) }; }
             data.updated = new Date().toISOString();
             try {
               await dgh("PUT", TASTE_PATH, { message: `Koch-App: ${ops.length} ${ops.length === 1 ? "Bewertung" : "Bewertungen"} (Entdecken)`, content: b64e(JSON.stringify(data, null, 1) + "\n"), ...(r ? { sha: r.sha } : {}) });
@@ -1661,9 +1700,10 @@
   async function discoverTeaser() {
     if (embedded) return "";
     try {
-      const pool = await tastePool(), deck = mainDeck(pool), left = deck.ids.filter((id) => !isDone(id, deck)).length;
+      const pool = await tastePool(), deck = dayDeck(pool), open = deck.ids.filter((id) => !isDone(id, deck)), left = open.length;
       if (!left) return "";
-      return `<a class="card teaser" href="#/entdecken"><span class="tz-stack" aria-hidden="true"><i></i><i></i><i>${HEART}</i></span><span class="ev-t"><small>Entdecken</small><b>${left === deck.ids.length ? `${left} Gerichte warten aufs Bewerten` : `Noch ${left} von ${deck.ids.length} Gerichten bewerten`}</b></span><span class="chev">${NEXT}</span></a>`;
+      const nv = open.filter((id) => id.startsWith("v:")).length;
+      return `<a class="card teaser" href="#/entdecken"><span class="tz-stack" aria-hidden="true"><i></i><i></i><i>${HEART}</i></span><span class="ev-t"><small>Entdecken</small><b>${left === deck.ids.length ? `${left} Gerichte warten aufs Bewerten` : `Noch ${left} von ${deck.ids.length} Gerichten bewerten`}</b>${nv ? `<span class="tz-vc">${SNOW}${nv === 1 ? "1 Teller" : `${nv} Teller`} aus eurem Vorrat</span>` : ""}</span><span class="chev">${NEXT}</span></a>`;
     } catch (e) { return ""; }
   }
   let swState = null, swAnim = false;
@@ -1672,7 +1712,7 @@
     let pool;
     try { pool = await tastePool(); } catch (e) { pool = null; }
     if (!pool || !pool.all.length) { view.innerHTML = head("", "Gerichte bewerten") + `<p class="empty">Die Gerichte ließen sich gerade nicht laden. Mit Internet nochmal öffnen.</p>`; return; }
-    const T = taste(), main = mainDeck(pool);
+    const T = taste(), main = dayDeck(pool);
     let deck = main, extra = false;
     if (!main.ids.some((id) => !isDone(id, main)) && T.extra && T.extra.day === today()) {
       const ex = { ids: T.extra.ids.filter((id) => pool.byId.has(id)), by: "app", key: "extra" };
@@ -1684,6 +1724,7 @@
     if (!left.length) { view.innerHTML = swSummary(pool, main, head); return; }
     let h = head(`<span class="kw" id="swcount">${done + 1} / ${deck.ids.length}</span>`, extra ? "Zusatzrunde" : deck.key < today() ? "Von gestern übrig" : "Heute zum Bewerten");
     h += S.settings.swiped ? `<p class="sw-intro short"><b>Rechts</b> lecker · <b>links</b> nein danke · <b>oben</b> unbedingt bald</p>` : `<p class="sw-intro">Nach <b>rechts</b> wischen, was dir schmeckt, nach <b>links</b>, was nicht. Nach <b>oben</b>: unbedingt bald kochen – das plant der Buddy in den nächsten Wochen ein.</p>`;
+    if (!S.settings.vcSeen && left.some((id) => id.startsWith("v:"))) h += `<p class="sw-intro vc-intro">${SNOW}<span><b>Teller aus eurem Vorrat:</b> nach oben wischen, dann plant der Buddy ihn ein.</span></p>`;
     h += `<div class="deck" id="deck">${left.slice(0, 3).map((id, i) => swCard(pool.byId.get(id), i)).reverse().join("")}</div>`;
     h += `<div class="sw-btns">
       <button class="swb undo" data-swipe="undo" aria-label="Letzte Bewertung zurücknehmen" ${T.hist.length ? "" : "disabled"}>${UNDO}<small>Zurück</small></button>
@@ -1696,16 +1737,25 @@
   }
   const tasteSyncLine = () => (embedded ? "" : !ghToken() ? `Bewertungen bleiben erst einmal auf diesem Gerät. Damit der Buddy sie sieht: <a href="#" data-act="gh-setup">einmalig Speichern einrichten</a>` : taste().ops.length ? "Wird gleich für den Buddy gespeichert …" : "Für den Buddy gespeichert – er plant künftig danach.");
   function swCard(x, i) {
+    if (x.src === "vorrat") return vcCard(x, i);
     const p = PAL[x.art] || PAL.gemuese, tags = (x.tags || []).filter((t) => !["Thermomix", "Varoma", "Meal-Prep", "Vorkochen", "Einfrieren", "Eisen"].includes(t));
     return `<article class="sw-card${i === 0 ? " front" : ""}" data-id="${esc(x.id)}" style="--c1:${p[0]};--c2:${p[1]};--i:${i}">
       <div class="sw-art${x.slug && fotoOf(x.slug) ? " has-ph" : ""}">${x.slug && fotoOf(x.slug) ? fotoImg(fotoOf(x.slug), 700, "sw-ph") : ""}<svg class="food" viewBox="0 0 120 120" aria-hidden="true">${FOOD[x.art] || FOOD.gemuese}</svg><span class="sw-src">${x.src === "rezept" ? "Aus eurer Sammlung" : "Neue Idee"}</span>${x.min ? `<span class="sw-min">${CLOCK}${x.min} Min.</span>` : ""}</div>
       <div class="sw-body"><div class="chips">${tagChips(tags, 3)}</div><h2>${esc(x.t)}</h2>${x.d ? `<p>${esc(x.d)}</p>` : ""}</div>
       <b class="stamp yes">Lecker</b><b class="stamp no">Nein danke</b><b class="stamp up">Unbedingt bald</b></article>`;
   }
+  /* Karte für einen Teller aus dem Vorrat: Teller-Bild, Bestandteile mit Herkunft */
+  function vcCard(x, i) {
+    const p = PAL.vorrat, hot = x.urg <= VC_SOON;
+    return `<article class="sw-card vc${i === 0 ? " front" : ""}" data-id="${esc(x.id)}" style="--c1:${p[0]};--c2:${p[1]};--i:${i}">
+      <div class="sw-art">${vcPlate(x)}<span class="sw-src">${SNOW}Aus eurem Vorrat</span>${x.bis && x.urg <= 30 ? `<span class="sw-min${hot ? " hot" : ""}">bis ${dmy(x.bis).slice(0, 6)}</span>` : ""}</div>
+      <div class="sw-body"><h2>${esc(x.t)}</h2>${vcChips(x)}${x.d ? `<p>${esc(x.d)}</p>` : ""}</div>
+      <b class="stamp yes">Lecker</b><b class="stamp no">Nein danke</b><b class="stamp up">Bald einplanen</b></article>`;
+  }
   function swSummary(pool, main, head) {
     const T = taste(), todays = main.ids.map((id) => pool.byId.get(id)).filter((x) => x && T.r[x.id]);
     const by = (v) => todays.filter((x) => T.r[x.id].v === v);
-    const total = Object.keys(T.r).length, more = pool.all.some((x) => !T.r[x.id]);
+    const total = Object.keys(T.r).length, more = pool.all.some((x) => !T.r[x.id] && x.src !== "vorrat");
     let h = head("", "Heute erledigt");
     h += `<section class="card today sw-done">${ART.plate}<h2>Danke – für heute fertig!</h2><p>Morgen warten neue Gerichte. Der Buddy stellt sie nach deinen Bewertungen zusammen und plant, was dir schmeckt.</p>
       <div class="sw-stats"><span class="s-up">${STAR}<b>${by("super").length}</b>Unbedingt</span><span class="s-yes">${HEART}<b>${by("like").length}</b>Lecker</span><span class="s-no">${XMARK}<b>${by("nope").length}</b>Nein danke</span></div></section>`;
@@ -3478,8 +3528,8 @@ ${JSON.stringify(ld, null, 1).replace(/<\//g, "<\\/")}
       ${it.slug ? `<p class="small" style="margin:12px 0 0">${it.rt && it.rt !== it.t ? `Aus dem Rezept „${esc(it.rt)}“ · ` : ""}<a href="#/r/a:${esc(it.slug)}" data-act="sheet-close">Zum Rezept</a></p>` : ""}`, { ek: "vorrat", ekid: id });
   }
   const recSwitch = (on) => {
-    const n = Object.keys(vrItems()).length;
-    return `<div class="seg rec-switch" role="tablist"><a href="#/rezepte" role="tab" aria-selected="${on === "rezepte"}" class="${on === "rezepte" ? "on" : ""}">Rezepte</a><a href="#/vorrat" role="tab" aria-selected="${on === "vorrat"}" class="${on === "vorrat" ? "on" : ""}">${SNOW}Vorrat${n ? ` <b>${n}</b>` : ""}</a></div>`;
+    const all = Object.values(vrItems()), n = all.length, hot = all.some((it) => it.bis && vrStage(it));
+    return `<div class="seg rec-switch" role="tablist"><a href="#/rezepte" role="tab" aria-selected="${on === "rezepte"}" class="${on === "rezepte" ? "on" : ""}">Rezepte</a><a href="#/vorrat" role="tab" aria-selected="${on === "vorrat"}" class="${on === "vorrat" ? "on" : ""}">${SNOW}Vorrat${n ? ` <b${hot ? ' class="hot" title="Etwas läuft bald ab"' : ""}>${n}</b>` : ""}</a></div>`;
   };
   function vrRow(id, it) {
     const left = daysLeft(it.bis), st = left < 0 ? "over" : left <= 14 ? "soon" : "";
@@ -3505,7 +3555,160 @@ ${JSON.stringify(ld, null, 1).replace(/<\//g, "<\\/")}
       <details class="prn-more"><summary class="small">Druckstärke: ${dens}</summary><div class="seg" style="margin-top:8px">${[1, 2, 3, 4, 5].map((n) => `<button data-density="${n}" aria-pressed="${n === dens}">${n}</button>`).join("")}</div>
       <p class="small muted" style="margin:6px 0 0">Zu blass: höher. Verschmiert: niedriger. Normal ist 3.</p></details>`;
   }
-  function vrRefresh() { if (location.hash.startsWith("#/vorrat")) drawVorrat($("#view")); }
+  function vrRefresh() {
+    if (location.hash.startsWith("#/vorrat")) drawVorrat($("#view"));
+    else if (curHash() === "#/" && !swAnim) rerenderSoft();
+    if (!embedded) updateNavDot();
+  }
+
+  /* ---------- Aus dem Vorrat kombinieren ----------
+     Aus Gefrierschrank und Vorratskammer werden Teller nach dem Tellermodell: Fleisch oder Fisch, eine Sättigungsbeilage
+     und Gemüse, wenn es passt mit Soße aus dem Vorrat. Was fehlt, kommt frisch dazu – je mehr aus dem Vorrat und je näher
+     „verbrauchen bis“, desto weiter vorne. Die besten liegen in „Entdecken“ ganz oben (nach oben gewischt = der Buddy plant
+     den Teller in den nächsten Plan); 14 Tage vor „verbrauchen bis“ meldet sich die Woche mit „Bald verbrauchen“. */
+  const VC_SOON = 14;
+  const vcNorm = (s) => String(s || "").toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss");
+  const vcName = (s) => String(s || "").replace(/\s*\([^)]*\)/g, "").replace(/\b\d+(?:[.,]\d+)?\s*(?:g|kg|ml|l|stk\.?|stück)\b/gi, "").replace(/\s{2,}/g, " ").trim();
+  const vcSlug = (s) => vcNorm(vcName(s)).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  /* Fleisch und Fisch: was dazu passt (Reihenfolge = erste Wahl zuerst) */
+  const VC_AFF = [
+    { k: "baellchen", re: /frikadell|fleischkuechle|fleischpflanz|bulette|koettbullar|hackbaell|fleischbaell/, satt: ["Kartoffelbrei", "Kartoffeln", "Nudeln"], gem: ["Karotten", "Erbsen", "Kohlrabi"], sosse: ["rahm", "tomate"], art: "rind" },
+    { k: "fischst", re: /fischstaebchen|backfisch|schlemmerfilet/, satt: ["Kartoffelbrei", "Kartoffeln"], gem: ["Erbsen", "Karotten", "Spinat"], art: "fisch", fisch: 1 },
+    { k: "thunfisch", re: /thunfisch/, satt: ["Nudeln", "Reis"], gem: ["Erbsen", "Zucchini", "Mais"], sosse: ["tomate"], art: "fisch", fisch: 1 },
+    { k: "fisch", re: /lachs|fisch|seelachs|kabeljau|dorsch|forelle|garnele|scampi|shrimp|zander|alaska|hering|makrele|pangasius|tilapia/, satt: ["Kartoffeln", "Reis", "Kartoffelbrei"], gem: ["Spinat", "Brokkoli", "Erbsen"], sosse: ["rahm"], art: "fisch", fisch: 1 },
+    { k: "gefluegel", re: /haehnchen|huhn|huehn|chicken|pute|truthahn|gefluegel/, satt: ["Reis", "Nudeln", "Kartoffeln"], gem: ["Brokkoli", "Karotten", "Erbsen", "Paprika"], sosse: ["suess", "kokos", "rahm"], art: "huhn" },
+    { k: "bolo", re: /bolognese|ragu\b/, satt: ["Nudeln"], gem: ["Zucchini", "Karotten"], art: "rind" },
+    { k: "chili", re: /chili|curry/, satt: ["Reis"], gem: ["Mais", "Paprika", "Brokkoli"], art: "rind" },
+    { k: "schmor", re: /gulasch|geschnetzel|ragout|frikassee|roulade|braten/, satt: ["Spätzle", "Nudeln", "Kartoffelbrei"], gem: ["Karotten", "Brokkoli", "Erbsen"], art: "rind" },
+    { k: "wurst", re: /wurst|wuerst|leberkaese|cevapcici|wiener|frankfurter/, satt: ["Kartoffelbrei", "Kartoffeln"], gem: ["Erbsen", "Karotten", "Sauerkraut"], art: "wurst" },
+    { k: "hack", re: /hack/, satt: ["Nudeln", "Reis", "Kartoffeln"], gem: ["Zucchini", "Karotten", "Paprika"], sosse: ["tomate"], art: "rind" },
+    { k: "schwein", re: /schwein|schnitzel|kassler|kotelett|medaillon|filet|lende/, satt: ["Spätzle", "Kartoffeln", "Kartoffelbrei"], gem: ["Karotten", "Erbsen", "Brokkoli"], sosse: ["rahm", "suess"], art: "rind" },
+    { k: "fleisch", re: /rind|kalb|lamm|steak|fleisch|keule|brust/, satt: ["Kartoffeln", "Spätzle", "Reis"], gem: ["Karotten", "Brokkoli", "Erbsen"], sosse: ["rahm"], art: "rind" },
+  ];
+  const VC_SATT = [["Kartoffelbrei", /pueree|kartoffelbrei/], ["Spätzle", /spaetzle|knoepfle/], ["Gnocchi", /gnocchi|schupfnudel/], ["Kartoffeln", /kartoffel|drilling|pommes|kroketten|roesti|wedges/],
+    ["Reis", /(?<![pk])reis|basmati|jasmin/], ["Nudeln", /nudel|pasta|spaghetti|penne|fusilli|farfalle|tagliatelle|makkaroni|maccheroni|rigatoni|linguine|tortellini|ravioli|hoernchen|spirelli|orzo/], ["Couscous", /couscous|bulgur|quinoa|hirse|polenta/], ["Knödel", /knoedel|kloess|kloss/]];
+  const VC_SOSSE = [
+    { k: "suess", re: /suess-?sauer|suesssauer/, n: "Süß-sauer-Soße", adj: "süß-sauer" },
+    { k: "tomate", re: /tomat|passata|passiert/, n: "Tomatensoße", tit: "in Tomatensoße" },
+    { k: "kokos", re: /kokosmilch|currysosse|currysauce/, n: "Currysoße", tit: "in Currysoße" },
+    { k: "rahm", re: /rahm|sahnesosse|bechamel/, n: "Rahmsoße", tit: "in Rahmsoße" },
+  ];
+  const VC_GEM = /brokkoli|broccoli|blumenkohl|erbse|bohne|karotte|moehre|spinat|paprika|zucchini|lauch|porree|kohlrabi|mais|aubergine|kuerbis|gemuese|champignon|pilz|rotkohl|rotkraut|blaukraut|sauerkraut|weisskohl|spitzkohl|fenchel|mangold|edamame|ratatouille/;
+  const VC_OTHER = /apfel|kompott|kuchen|torte|muffin|brot|broetchen|brezel|chips|cracker|keks|beere|obst|marmelade|pfannkuchen|waffel|\beis\b|kraeuter|petersilie|schnittlauch|dill|basilikum|sellerie|suppengruen|knoblauch|zwiebel|ingwer|bruehe|fond|gewuerz|pulver|tomatenmark|essig|\boel\b|mehl|zucker|staerke|hefe|broesel|paniermehl/;
+  function vcKind(raw, more) {
+    const s = vcNorm(raw), all = vcNorm(`${raw} ${more || ""}`);
+    if (/suppe|eintopf|auflauf|lasagne|gratin|maultasche|pizza|risotto|one-?pot|moussaka|milchreis|griessbrei|kaesespaetzle/.test(s)) return { k: "fertig" };
+    if (!/ohne fleisch|vegetar|vegan/.test(s)) {
+      const a = VC_AFF.find((x) => x.re.test(s));
+      if (a) return { k: "eiweiss", a, sauce: /gulasch|geschnetzel|ragout|frikassee|roulade|bolognese|ragu\b|chili|curry|rahm|sosse|sauce/.test(all) };
+    }
+    if (VC_OTHER.test(s)) return { k: "" };
+    const so = VC_SOSSE.find((x) => x.re.test(s));
+    if (so) return { k: "sosse", so };
+    const sa = VC_SATT.find(([, re]) => re.test(s));
+    if (sa) return { k: "satt", n: sa[0] };
+    if (VC_GEM.test(s)) return { k: "gemuese" };
+    return { k: "" };
+  }
+  /* Bestand: Gefrierschrank (mit Datum) und Vorratskammer, gleiche Namen zusammengefasst, das früheste Datum zählt */
+  function vcStock() {
+    const out = new Map();
+    const put = (raw, more, q, bis, ids) => {
+      const kind = vcKind(raw, more), n = vcName(raw) || String(raw || "").trim();
+      if (!kind.k || !n) return;
+      const key = `${kind.k}:${kind.k === "satt" ? kind.n : vcSlug(n)}`, cur = out.get(key);
+      if (cur) { cur.c++; cur.ids.push(...ids); if (bis && (!cur.bis || bis < cur.bis)) { cur.bis = bis; cur.q = q; } return; }
+      out.set(key, { key, kind, n: kind.k === "satt" ? kind.n : n, label: n, raw, q, bis: bis || "", c: 1, ids: [...ids], cooked: q === "gefrierschrank" && (!!more || /gebraten|gegart|vorgekocht/.test(vcNorm(raw))) });
+    };
+    for (const [id, it] of Object.entries(vrItems())) put(it.t, it.slug ? it.rt || it.t : "", "gefrierschrank", it.bis, [id]);
+    for (const [id, it] of Object.entries(kmView())) if (it.n && it.c > 0) put(it.n, it.d || "", "kammer", "", [id]);
+    return [...out.values()];
+  }
+  const vcUrg = (bis) => (bis ? daysLeft(bis) : Infinity);
+  /* Alle Teller, die sich aus dem Bestand bauen lassen – je Fleisch/Fisch bis zu 4 Varianten, beste zuerst */
+  function vorratCombos() {
+    if (embedded && !S.vorrat) return [];
+    const stock = vcStock(), by = (k) => stock.filter((x) => x.kind.k === k);
+    const satts = by("satt"), gems = by("gemuese"), sosses = by("sosse"), out = [];
+    for (const P of by("eiweiss")) {
+      const A = P.kind.a, rank = (list, n) => { const i = list.indexOf(n); return i < 0 ? 99 : i; };
+      // Sättigung: erst was im Vorrat ist (passend zuerst; aus Kartoffeln wird auch Kartoffelbrei), dann frisch
+      const sc = [];
+      for (const want of A.satt) {
+        const st = satts.find((x) => x.n === want) || (want === "Kartoffelbrei" ? satts.find((x) => x.n === "Kartoffeln") : null);
+        if (st) sc.push({ r: "satt", cat: want, n: want === st.n ? st.label : want, q: st.q, bis: st.bis, src: st });
+      }
+      satts.filter((x) => !sc.some((y) => y.src === x)).sort((a, b) => rank(A.satt, a.n) - rank(A.satt, b.n)).forEach((st) => sc.push({ r: "satt", cat: st.n, n: st.label, q: st.q, bis: st.bis, src: st }));
+      A.satt.filter((n) => !sc.some((y) => y.cat === n)).forEach((n) => sc.push({ r: "satt", cat: n, n, q: "frisch" }));
+      const gc = gems.map((g) => ({ r: "gemuese", n: g.n, q: g.q, bis: g.bis, src: g })).sort((a, b) => rank(A.gem, a.n) - rank(A.gem, b.n));
+      A.gem.filter((n) => !gc.some((y) => vcSlug(y.n) === vcSlug(n))).forEach((n) => gc.push({ r: "gemuese", n, q: "frisch" }));
+      const so0 = P.kind.sauce ? null : sosses.filter((x) => (A.sosse || []).includes(x.kind.so.k)).sort((a, b) => vcUrg(a.bis) - vcUrg(b.bis))[0] || null;
+      for (const so of so0 ? [so0, null] : [null]) for (const [si, S1] of sc.slice(0, 2).entries()) for (const [gi, G] of gc.slice(0, 2).entries()) {
+        const parts = [{ r: "eiweiss", n: vcName(P.raw) || P.n, q: P.q, bis: P.bis, src: P }];
+        if (so) parts.push({ r: "sosse", n: so.kind.so.n, q: so.q, bis: so.bis, src: so, so: so.kind.so });
+        parts.push(S1, G);
+        const inStock = parts.filter((p) => p.q !== "frisch"), urg = Math.min(...parts.map((p) => vcUrg(p.bis)));
+        const pn = parts[0].n, so1 = so && so.kind.so;
+        const t = (so1 && so1.adj ? `${pn} ${so1.adj}` : so1 && so1.tit ? `${pn} ${so1.tit}` : pn) + ` mit ${S1.n} und ${G.n}`;
+        const frozen = inStock.filter((p) => p.q === "gefrierschrank").map((p) => (p.r === "sosse" ? "die Soße" : p.n));
+        const d = frozen.length ? `${frozen.join(" und ")} am Vortag in den Kühlschrank legen${P.q !== "gefrierschrank" ? "" : P.cooked ? ", dann gut durcherhitzen" : A.fisch ? ", den Fisch ganz durchgaren" : ", das Fleisch ganz durchgaren"}.` : "";
+        out.push({
+          id: "v:" + parts.map((p) => vcSlug(p.n)).join("+"), t, d, tags: ["Aus dem Vorrat", A.fisch ? "Fisch" : "Fleisch"], art: "vorrat", src: "vorrat", pk: P.key,
+          parts: parts.map(({ src, cat, so: _so, ...p }) => ({ ...p, ...(cat ? { cat } : {}), ...(_so ? { so: _so } : {}), ...(src ? { f: vcSlug(src.raw) } : {}) })), urg, bis: inStock.filter((p) => p.bis).map((p) => p.bis).sort()[0] || "",
+          score: inStock.length * 10 + (urg <= VC_SOON ? 40 : urg <= 30 ? 20 : urg <= 60 ? 5 : 0) - si * 3 - gi,
+        });
+      }
+    }
+    const seen = new Set();
+    return out.sort((a, b) => b.score - a.score || vcUrg(a.bis) - vcUrg(b.bis) || a.t.localeCompare(b.t, "de")).filter((c) => !seen.has(c.id) && seen.add(c.id));
+  }
+  /* Teller als Bild: links die Hälfte Gemüse, rechts oben die Beilage, rechts unten Fleisch/Fisch; Soße im Schälchen.
+     Was frisch dazukommt, ist nur gestrichelt angedeutet. */
+  function vcPlate(x) {
+    const P = (r) => x.parts.find((p) => p.r === r), e = P("eiweiss"), s = P("satt"), g = P("gemuese"), so = P("sosse");
+    const sn = s ? s.cat || s.n : "", sattArt = /reis|couscous/i.test(sn) ? "reis" : /nudel|spätzle|gnocchi|knödel/i.test(sn) ? "nudel" : "kartoffel";
+    const eArt = (VC_AFF.find((a) => a.re.test(vcNorm(e.n))) || {}).art || "rind";
+    const fr = (p) => (p && p.q === "frisch" ? " fr" : "");
+    const gn = vcNorm(g ? g.n : ""), gArt = /karotte|moehre/.test(gn) ? "gemuese" : /erbse|bohne|edamame|mais/.test(gn) ? "bohne" : /pilz|champignon/.test(gn) ? "pilz" : /kuerbis/.test(gn) ? "kuerbis" : "blatt";
+    const icon = (art, cx, cy, sc, c1) => `<g class="pi" style="--c1:${c1}" transform="translate(${cx - 60 * sc} ${cy - 60 * sc}) scale(${sc})">${FOOD[art] || FOOD.gemuese}</g>`;
+    const tone = eArt === "fisch" ? ["#D6E6F3", "#2A6894"] : ["#F4D8D2", "#9C3A2E"];
+    return `<svg class="food plate" viewBox="0 0 120 120" aria-hidden="true">
+      <circle class="pl-rim" cx="60" cy="62" r="54"/><circle class="pl-in" cx="60" cy="62" r="45"/>
+      <path class="pl-g${fr(g)}" d="M60 17A45 45 0 0 0 60 107Z"/><path class="pl-s${fr(s)}" d="M60 62V17A45 45 0 0 1 105 62Z"/><path class="pl-e${fr(e)}" style="--t:${tone[0]}" d="M60 62H105A45 45 0 0 1 60 107Z"/>
+      <path class="pl-cut" d="M60 17V107M60 62H105"/>
+      <g class="${fr(g).trim()}">${icon(gArt, 35, 62, 0.36, gArt === "gemuese" ? "#C8661E" : gArt === "bohne" ? "#5F8F33" : "#2D7539")}</g><g class="${fr(s).trim()}">${icon(sattArt, 80, 41, 0.3, "#B5843A")}</g><g class="${fr(e).trim()}">${icon(eArt, 80, 83, 0.3, tone[1])}</g>
+      ${so ? `<circle class="pl-dish${fr(so)}" cx="17" cy="104" r="13"/><circle cx="17" cy="104" r="8.5" fill="${so.so && so.so.k === "tomate" ? "#D2543A" : so.so && so.so.k === "rahm" ? "#EFE3C2" : "#E59A2F"}"/>` : ""}
+    </svg>`;
+  }
+  const VC_Q = { gefrierschrank: "Gefrierschrank", kammer: "Vorratskammer", frisch: "frisch dazu" };
+  const vcChips = (x) => `<ul class="vc-parts">${x.parts.map((p) => `<li class="q-${p.q}" title="${esc(VC_Q[p.q])}">${p.q === "gefrierschrank" ? SNOW : p.q === "kammer" ? "" : "+ "}${esc(p.n)}${p.bis && p.bis !== x.bis && vcUrg(p.bis) <= 30 ? ` <small>bis ${dmy(p.bis).slice(0, 6)}</small>` : ""}</li>`).join("")}</ul>`;
+  /* Gefrierschrank: was in den nächsten 14 Tagen abläuft (oder schon drüber ist) */
+  const vrStage = (it) => (daysLeft(it.bis) < 0 ? "over" : daysLeft(it.bis) <= VC_SOON ? "soon" : "");
+  function vrSoon() {
+    const ack = S.vrAck || {};
+    return Object.entries(vrItems()).filter(([id, it]) => it.bis && vrStage(it) && ack[id] !== vrStage(it)).sort((a, b) => (a[1].bis < b[1].bis ? -1 : 1));
+  }
+  function vrSoonBanner() {
+    if (embedded && !S.vorrat) return "";
+    const list = vrSoon();
+    if (!list.length) return "";
+    const combos = vorratCombos(), seenPk = new Set();
+    const rows = list.map(([id, it]) => {
+      const left = daysLeft(it.bis), kind = vcKind(it.t, it.rt);
+      const idea = kind.k === "fertig" ? "Einfach auftauen und aufwärmen – fertig ist das Essen." : (() => { const c = combos.find((x) => x.parts.some((p) => p.q === "gefrierschrank" && p.f === vcSlug(it.t)) && !seenPk.has(x.id)); if (c) seenPk.add(c.id); return c ? `Idee: ${c.t}` : ""; })();
+      return `<li><span class="vs-t"><b>${esc(it.t)}</b><small>${left < 0 ? `Datum am ${dmy(it.bis, true)} erreicht – möglichst bald verbrauchen` : left === 0 ? "heute verbrauchen" : `noch ${left} ${left === 1 ? "Tag" : "Tage"}, bis ${dmy(it.bis, true)}`}</small>${idea ? `<small class="vs-idea">${esc(idea)}</small>` : ""}</span><button type="button" class="btn small" data-vtake="${esc(id)}">Entnommen</button></li>`;
+    }).join("");
+    const n = list.length, over = list.some(([, it]) => daysLeft(it.bis) < 0);
+    return `<section class="act vr-act"><div class="act-h"><span class="act-ico">${SNOW}</span><div><span class="act-k">Aus dem Gefrierschrank</span><b>${n === 1 ? `${esc(shortTitle(list[0][1].t))} bald verbrauchen` : `${n} Dosen bald verbrauchen`}</b><div class="small">${over ? "Bei einer ist das Datum schon erreicht." : "In den nächsten zwei Wochen ist „verbrauchen bis“ erreicht."} Am besten bald einplanen.</div></div></div>
+      <ul class="vr-soon">${rows}</ul>
+      <div class="act-btns">${combos.length ? `<a class="btn primary" href="#/entdecken">Teller-Ideen in Entdecken</a>` : ""}<a class="btn" href="#/vorrat">Zum Vorrat</a><button class="btn ghost" data-act="vr-ack">Gesehen</button></div></section>`;
+  }
+  function vrAck() {
+    const A = (S.vrAck = {}), items = vrItems();
+    for (const [id, it] of Object.entries(items)) if (it.bis && vrStage(it)) A[id] = vrStage(it);
+    save(); rerenderSoft(); updateNavDot();
+    toast("Ausgeblendet – die Dosen bleiben im Vorrat markiert");
+  }
   /* ---------- iPhone: Widget & Siri (Scriptable) ---------- */
   const IP_LOADER = `// Kochbuddy – was gibt's heute? Widget und Siri.
 // Holt sich den aktuellen Kochbuddy-Code selbst. Diesen Text nicht ändern.
@@ -3899,6 +4102,7 @@ await new Function("return (async () => {\\n" + code + "\\n})()")();
       case "ek-test": ekTest.on = !ekTest.on; if (!ekTest.on) ekTest.items = {}; lastScan = null; el.setAttribute("aria-pressed", ekTest.on); ekLastDraw(); toast(ekTest.on ? "Probescan an – Scans landen nicht auf der Liste" : "Probescan aus – Scans kommen wieder auf die Liste"); break;
       case "ek-test-clear": ekTest.items = {}; lastScan = null; ekLastDraw(); break;
       case "vr-undo": vrUndo(); break;
+      case "vr-ack": vrAck(); break;
       case "prn-connect": try { if (!canBT()) break; await printerConnect(true); toast(`Drucker verbunden${prnName ? ": " + prnName : ""}`); } catch (er) { toast(printErrText(er)); } break;
       case "prn-date": {
         if (!canBT()) break;

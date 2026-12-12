@@ -1142,3 +1142,44 @@ a.agp-go:active { transform: scale(.98); }
 .rb-wait p { margin: 4px 0 0; }
 .rb-dot { flex: none; width: 12px; height: 12px; margin-top: 5px; border-radius: 50%; background: var(--pumpkin); animation: ekpulse 1s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .rb-dot { animation: none; } }
+
+/* ---------- Aus dem Vorrat kombinieren: Teller-Karten in Entdecken, „Bald verbrauchen“ in der Woche ---------- */
+:root { --ice: #1D5A70; --ice-soft: #DCEEF5; --ice-ink: #164B5E; }
+:root[data-scheme="dark"] { --ice: #4F9DB8; --ice-soft: #12303B; --ice-ink: #BFE3F0; }
+.sw-src .ico { width: 15px; height: 15px; stroke-width: 2.2; }
+.sw-min.hot { background: var(--pumpkin); }
+.sw-card.vc .sw-art { flex-basis: 44%; }
+.sw-card.vc .sw-body { padding-top: 12px; }
+.sw-card.vc .sw-body h2 { font-size: 1.5rem; margin: 0 0 8px; }
+.sw-card.vc .sw-body p { -webkit-line-clamp: 2; font-size: .9rem; }
+.vc-parts { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.vc-parts li { display: inline-flex; align-items: center; gap: 5px; font: 700 .82rem/1 var(--font-body); padding: 6px 10px; border-radius: 999px; border: 1.5px solid transparent; }
+.vc-parts .ico { width: 14px; height: 14px; stroke-width: 2.3; }
+.vc-parts small { font-weight: 400; opacity: .85; }
+.vc-parts .q-gefrierschrank { background: var(--ice-soft); color: var(--ice-ink); }
+.vc-parts .q-kammer { background: var(--accent-soft); color: var(--accent-2); }
+.vc-parts .q-frisch { color: var(--muted); border: 1.5px dashed var(--line-2); }
+.plate { width: min(64%, 200px); }
+.plate .pl-rim { fill: #FFFDF8; }
+.plate .pl-in { fill: none; stroke: rgba(16, 38, 30, .08); stroke-width: 1.5; }
+.plate .pl-g { fill: #DCEED2; } .plate .pl-s { fill: #F6E5B3; } .plate .pl-e { fill: var(--t); }
+.plate path.fr { fill-opacity: .32; stroke: rgba(16, 38, 30, .28); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.plate g.fr { opacity: .42; }
+.plate .pl-cut { fill: none; stroke: #FFFDF8; stroke-width: 2.6; }
+.plate .pl-dish { fill: #FFFDF8; }
+.plate .pi .f, .plate .pi .fs { fill: var(--c1); stroke: none; }
+.plate .pi .s, .plate .pi .s2, .plate .pi .steam2, .plate .pi .fat, .plate .pi .fat2, .plate .pi .fat3 { stroke: #FFFDF8; }
+.plate .pi .d { fill: #FFFDF8; }
+.sw-intro.vc-intro { display: flex; gap: 10px; align-items: flex-start; background: var(--ice-soft); color: var(--ice-ink); padding: 10px 12px; border-radius: 14px; font-size: .9rem; max-width: 460px; margin: -6px auto 14px; }
+.sw-intro.vc-intro b { color: inherit; }
+.vc-intro .ico { width: 18px; height: 18px; margin-top: 1px; }
+.tz-vc { display: inline-flex; align-items: center; gap: 5px; font-size: .84rem; font-weight: 700; color: var(--ice); }
+.tz-vc .ico { width: 15px; height: 15px; stroke-width: 2.2; }
+.vr-act .act-ico { background: var(--ice); box-shadow: 0 8px 18px -10px var(--ice); }
+.vr-soon { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.vr-soon li { display: flex; align-items: center; gap: 10px; background: var(--surface); border-radius: 14px; padding: 10px 10px 10px 14px; }
+.vs-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.vs-t b { font: 700 1.02rem/1.2 var(--font-display); font-stretch: 92%; }
+.vs-t small { color: var(--muted); font-size: .86rem; }
+.vs-t .vs-idea { color: var(--ink); }
+.rec-switch b.hot { background: var(--pumpkin); color: #fff; }
