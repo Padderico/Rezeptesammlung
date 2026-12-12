@@ -2,116 +2,6 @@
  "v": 1,
  "info": "Gerichtsideen für den Tab „Entdecken“ der Koch-App. ideas: alle Ideen (neue hinten anhängen, id eindeutig, nie löschen; Felder id, t = Titel, d = ein Satz, tags, min = Minuten ca., art = Bild aus: tomate, kuerbis, kartoffel, nudel, reis, fisch, huhn, rind, wurst, gemuese, blatt, kaese, suppe, auflauf, brot, suess, pilz, bohne). days: Stapel pro Tag {\"JJJJ-MM-TT\": [\"i:<id>\", …]} – die stündliche Antwort-Aufgabe legt den Stapel für morgen an, sobald heute geswiped wurde.",
  "days": {
-  "2026-11-15": [
-   "i:cremige-haehnchen-gnocchi-pfanne-mit-spinat",
-   "i:risotto-mit-haehnchen-und-lauch",
-   "i:kritharaki-topf-mit-rinderhack-und-tomaten",
-   "i:schweinelendchen-in-apfel-rahm-mit-kartoffelpueree",
-   "i:haehnchen-in-milder-erdnusssosse-mit-reis",
-   "i:rinderschmortopf-mit-pflaumen-und-couscous",
-   "i:krautgulasch-mit-schweinefleisch-und-salzkartoffeln",
-   "i:fischfrikassee-mit-erbsen-karotten-und-reis",
-   "i:udon-nudeln-mit-lachs-und-brokkoli-in-sesamsosse",
-   "i:lachs-kartoffel-pfanne-mit-lauch-und-dill-sahne",
-   "i:one-pot-pasta-mit-kuerbis-und-frischkaese",
-   "i:bandnudeln-in-champignon-rahm-mit-erbsen",
-   "i:spinat-risotto-mit-frischkaese",
-   "i:graupenrisotto-mit-karotten-und-bergkaese",
-   "i:hirse-karotten-taler-mit-fruehlingsquark",
-   "i:krautspaetzle-mit-roestzwiebeln",
-   "i:mildes-kartoffel-spinat-curry-mit-reis",
-   "i:milde-gemuese-biryani-mit-joghurt",
-   "i:pierogi-mit-kartoffel-kaese-fuellung",
-   "i:gebratene-griessschnitten-mit-apfel-birnen-kompott"
-  ],
-  "2026-11-16": [
-   "i:haehnchen-suess-sauer-mit-ananas-paprika-und-reis",
-   "i:cremige-lauch-pasta-mit-frischkaese-und-parmesan",
-   "i:farfalle-mit-lachs-in-tomaten-sahne-sosse",
-   "i:kuerbis-hafer-taler-mit-fruehlingsquark-und-feldsalat",
-   "i:koettbullar-mit-rahmsosse-kartoffelpueree-und-preiselbeeren",
-   "i:mie-nudeln-mit-gemuese-in-milder-erdnusssosse",
-   "i:gnocchi-mit-salsiccia-tomaten-ragu",
-   "i:aelplermagronen-mit-apfelmus",
-   "i:seelachs-mit-parmesankruste-und-kartoffel-kuerbis-stampf",
-   "i:geschmorte-schweinebaeckchen-mit-pueree-und-rahmkarotten",
-   "i:knusper-tofu-mit-honig-sesam-sosse-reis-und-brokkoli",
-   "i:one-pot-penne-mit-haehnchen-brokkoli-und-parmesan",
-   "i:spinatspaetzle-in-kaese-sahne-sosse",
-   "i:lachs-reis-bowl-mit-avocado-karotte-und-sesam",
-   "i:linsen-reis-pfanne-mit-roestzwiebeln-und-joghurt",
-   "i:haehnchen-katsu-mit-reis-und-milder-currysosse",
-   "i:kartoffel-pilz-groestl-mit-fruehlingsquark",
-   "i:kaese-tortelloni-in-tomaten-mascarpone-sosse",
-   "i:rinderhack-bulgogi-pfanne-mit-reis-und-gurke",
-   "i:suesse-schupfnudeln-mit-zimtbutter-und-pflaumenkompott"
-  ],
-  "2026-11-17": [
-   "i:orangen-haehnchen-mit-reis-und-varoma-brokkoli",
-   "i:suess-saure-hackbaellchen-mit-paprika-und-reis",
-   "i:gefuellte-haehnchenbrust-mit-spinat-frischkaese-und-bandnudeln",
-   "i:mini-cordon-bleu-mit-petersilienkartoffeln-und-gurkensalat",
-   "i:kalbsbraten-in-rahmsosse-mit-spaetzle-und-karotten",
-   "i:milde-lamm-koefte-mit-joghurt-dip-und-bulgur",
-   "i:schweine-saltimbocca-mit-rosmarinkartoffeln",
-   "i:lachs-spinat-strudel-mit-fruehlingsquark-und-feldsalat",
-   "i:lachsbaellchen-in-dillrahm-mit-kartoffelpueree",
-   "i:paella-mit-seelachs-und-paprika",
-   "i:kaspressknoedel-mit-rahmlauch-und-feldsalat",
-   "i:apfelkuechle-mit-vanillesosse",
-   "i:cremiges-tomaten-orzo-mit-spinat-und-mozzarella",
-   "i:pasta-in-cremiger-paprika-frischkaese-sosse",
-   "i:brokkoli-kaese-taler-mit-fruehlingsquark",
-   "i:schupfnudel-pilz-pfanne-mit-lauch-in-rahm",
-   "i:pasta-e-fagioli-nudel-bohnen-topf",
-   "i:sellerieschnitzel-mit-kartoffelsalat",
-   "i:polenta-schnitten-mit-tomaten-paprika-sosse",
-   "i:bratkartoffeln-mit-fruehlingsquark-und-gurkensalat"
-  ],
-  "2026-11-18": [
-   "i:haehnchen-mango-pfanne-mit-kokos-reis",
-   "i:rinderhack-stroganoff-mit-bandnudeln",
-   "i:chicken-pot-pie-mit-blaetterteigdeckel",
-   "i:rindfleisch-brokkoli-pfanne-mit-reis",
-   "i:putenschnitzel-in-parmesan-panade-mit-tomaten-spaghetti",
-   "i:haehnchen-fajita-pfanne-mit-paprika-und-reis",
-   "i:rahmschnitzel-mit-spaetzle-und-erbsen",
-   "i:lachs-gnocchi-pfanne-mit-spinat-und-sahne",
-   "i:seelachs-nuggets-mit-kartoffel-erbsen-stampf",
-   "i:lachs-bratreis-mit-erbsen-und-mais",
-   "i:pasta-alfredo-mit-brokkoli-und-erbsen",
-   "i:gnocchi-pfanne-mit-paprika-und-frischkaese",
-   "i:spaghetti-in-zucchini-zitronen-sahne",
-   "i:gemuese-udon-in-milder-sojasosse",
-   "i:apfel-pfannkuchen-vom-blech",
-   "i:spinat-feta-boerek-schnecken-mit-joghurt-dip",
-   "i:suesskartoffel-erdnuss-topf-mit-reis",
-   "i:butternudeln-mit-rahmkarotten-und-parmesan",
-   "i:japanisches-gemuese-curry-mit-kartoffeln-und-reis",
-   "i:spaetzle-gemuese-pfanne-mit-champignons-und-bergkaese"
-  ],
-  "2026-11-20": [
-   "i:honig-knoblauch-haehnchen-mit-reis-und-zuckerschoten",
-   "i:rinderhack-paprika-pasta-in-sahnesosse",
-   "i:yakisoba-nudelpfanne-mit-schwein-und-spitzkohl",
-   "i:hackbaellchen-in-paprikarahm-mit-spaetzle",
-   "i:haehnchen-pasta-bake-mit-brokkoli-und-cheddar",
-   "i:griessnockerlsuppe-mit-rindfleisch-und-wurzelgemuese",
-   "i:hackfleisch-boerek-rolle-mit-joghurt-dip",
-   "i:lachs-orzo-mit-erbsen-und-zitronenbutter",
-   "i:kokos-fischsuppe-mit-reisnudeln-und-gemuese",
-   "i:kabeljau-auf-tomaten-bohnen-gemuese-mit-ciabatta",
-   "i:penne-in-rote-bete-frischkaese-sosse",
-   "i:maultaschen-pfanne-mit-tomaten-zucchini-und-mozzarella",
-   "i:milde-gemuese-ramen-mit-pak-choi-und-mais",
-   "i:zitronen-orzo-mit-zucchini-erbsen-und-feta",
-   "i:apfelstrudel-mit-vanillesosse",
-   "i:mais-kartoffel-chowder-mit-paprika",
-   "i:pilz-paprika-stroganoff-mit-reis",
-   "i:lecso-paprika-tomaten-gemuese-mit-reis",
-   "i:krautkrapfen-mit-sauerkraut-und-bergkaese",
-   "i:gefuellte-conchiglioni-mit-ricotta-und-spinat"
-  ],
   "2026-11-30": [
    "i:paprikahuhn-mit-butternockerl",
    "i:schweinefleisch-suess-sauer-mit-paprika-und-reis",
@@ -133,6 +23,28 @@
    "i:zwiebelkuchen-vom-blech-mit-feldsalat",
    "i:germknoedel-mit-vanillesosse",
    "i:arancini-mit-tomatensosse-aus-dem-ofen"
+  ],
+  "2026-12-13": [
+   "i:maultaschen-lasagne-mit-hackfleisch-tomatensosse",
+   "i:haehnchen-lauch-rahm-mit-kartoffelpueree",
+   "i:rinderhack-ramen-mit-mais-und-pak-choi",
+   "i:schweinemedaillons-in-paprikarahm-mit-reis",
+   "i:rigatoni-mit-haehnchen-in-tomaten-mascarpone-sosse",
+   "i:leberkaese-mit-kartoffelpueree-und-rahmkarotten",
+   "i:ueberbackene-pfannkuchen-mit-hack-tomaten-fuellung",
+   "i:lachs-ravioli-in-zitronen-sahne-mit-erbsen",
+   "i:lachs-pak-choi-reispfanne-mit-milder-sojasosse",
+   "i:fischstaebchen-bowl-mit-reis-gurke-und-joghurt-dip",
+   "i:tortellini-gemuese-auflauf-mit-kaesesosse",
+   "i:udon-nudelsuppe-mit-gemuese-und-mildem-miso",
+   "i:ricotta-gnocchi-mit-tomatenbutter",
+   "i:pasta-primavera-mit-erbsen-zucchini-und-sahne",
+   "i:topfenknoedel-mit-zwetschgenroester",
+   "i:quarkkeulchen-mit-apfelmus",
+   "i:gemuese-fruehlingsrollen-aus-dem-ofen-mit-reis",
+   "i:spaetzle-mit-tomaten-rahm-und-mozzarella",
+   "i:kuerbis-orzo-mit-salbei-und-parmesan",
+   "i:cremiger-brokkoli-kaese-reis-mit-erbsen"
   ]
  },
  "ideas": [
@@ -3378,6 +3290,257 @@
     "Italienisch"
    ],
    "min": 70,
+   "art": "reis"
+  },
+  {
+   "id": "maultaschen-lasagne-mit-hackfleisch-tomatensosse",
+   "t": "Maultaschen-Lasagne mit Hackfleisch-Tomatensoße",
+   "d": "Maultaschen statt Platten, geschichtet mit Mutti-Tomaten-Hack und Käse überbacken.",
+   "tags": [
+    "Fleisch",
+    "Auflauf",
+    "Ofen",
+    "Schwäbisch"
+   ],
+   "min": 60,
+   "art": "auflauf"
+  },
+  {
+   "id": "haehnchen-lauch-rahm-mit-kartoffelpueree",
+   "t": "Hähnchen-Lauch-Rahm mit Kartoffelpüree",
+   "d": "Zarte Hähnchenstreifen in milder Lauch-Sahne, dazu lockeres Püree aus dem Mixtopf.",
+   "tags": [
+    "Fleisch",
+    "Pfanne",
+    "Thermomix",
+    "Deutsch"
+   ],
+   "min": 45,
+   "art": "huhn"
+  },
+  {
+   "id": "rinderhack-ramen-mit-mais-und-pak-choi",
+   "t": "Rinderhack-Ramen mit Mais und Pak Choi",
+   "d": "Milde Nudelsuppe mit gebratenem Hack, Mais und zartem Pak Choi.",
+   "tags": [
+    "Fleisch",
+    "Suppe",
+    "Asiatisch"
+   ],
+   "min": 35,
+   "art": "suppe"
+  },
+  {
+   "id": "schweinemedaillons-in-paprikarahm-mit-reis",
+   "t": "Schweinemedaillons in Paprikarahm mit Reis",
+   "d": "Kurz gebratene Medaillons in samtiger, milder Paprika-Sahne-Soße.",
+   "tags": [
+    "Fleisch",
+    "Pfanne",
+    "Deutsch"
+   ],
+   "min": 35,
+   "art": "rind"
+  },
+  {
+   "id": "rigatoni-mit-haehnchen-in-tomaten-mascarpone-sosse",
+   "t": "Rigatoni mit Hähnchen in Tomaten-Mascarpone-Soße",
+   "d": "Cremige Tomatensoße mit Mascarpone, Hähnchenwürfeln und viel Parmesan.",
+   "tags": [
+    "Fleisch",
+    "Pasta",
+    "Thermomix",
+    "Italienisch"
+   ],
+   "min": 30,
+   "art": "nudel"
+  },
+  {
+   "id": "leberkaese-mit-kartoffelpueree-und-rahmkarotten",
+   "t": "Leberkäse mit Kartoffelpüree und Rahmkarotten",
+   "d": "Bodenständig und schnell: Leberkäse aus dem Ofen mit Püree und süßen Karotten.",
+   "tags": [
+    "Fleisch",
+    "Ofen",
+    "Thermomix",
+    "Bayerisch"
+   ],
+   "min": 35,
+   "art": "wurst"
+  },
+  {
+   "id": "ueberbackene-pfannkuchen-mit-hack-tomaten-fuellung",
+   "t": "Überbackene Pfannkuchen mit Hack-Tomaten-Füllung",
+   "d": "Gerollte Pfannkuchen mit Hackfleisch-Tomatensoße, mit Käse im Ofen gebräunt.",
+   "tags": [
+    "Fleisch",
+    "Auflauf",
+    "Ofen",
+    "Deutsch"
+   ],
+   "min": 55,
+   "art": "auflauf"
+  },
+  {
+   "id": "lachs-ravioli-in-zitronen-sahne-mit-erbsen",
+   "t": "Lachs-Ravioli in Zitronen-Sahne mit Erbsen",
+   "d": "Ravioli in feiner Zitronen-Sahne mit zarten Lachswürfeln und Erbsen.",
+   "tags": [
+    "Fisch",
+    "Pasta",
+    "Pfanne",
+    "Italienisch"
+   ],
+   "min": 25,
+   "art": "fisch"
+  },
+  {
+   "id": "lachs-pak-choi-reispfanne-mit-milder-sojasosse",
+   "t": "Lachs-Pak-Choi-Reispfanne mit milder Sojasoße",
+   "d": "Gebratener Reis mit Lachsstücken, Pak Choi und Karotte, ganz mild gewürzt.",
+   "tags": [
+    "Fisch",
+    "Pfanne",
+    "Asiatisch"
+   ],
+   "min": 30,
+   "art": "fisch"
+  },
+  {
+   "id": "fischstaebchen-bowl-mit-reis-gurke-und-joghurt-dip",
+   "t": "Fischstäbchen-Bowl mit Reis, Gurke und Joghurt-Dip",
+   "d": "Knusprige Fischstäbchen auf Reis mit Gurke, Mais und frischem Joghurt-Dip.",
+   "tags": [
+    "Fisch",
+    "Heißluftfritteuse",
+    "Asiatisch"
+   ],
+   "min": 25,
+   "art": "fisch"
+  },
+  {
+   "id": "tortellini-gemuese-auflauf-mit-kaesesosse",
+   "t": "Tortellini-Gemüse-Auflauf mit Käsesoße",
+   "d": "Käse-Tortellini mit Brokkoli und Karotten in Käsesoße, goldbraun überbacken.",
+   "tags": [
+    "Vegetarisch",
+    "Auflauf",
+    "Ofen",
+    "Italienisch"
+   ],
+   "min": 45,
+   "art": "auflauf"
+  },
+  {
+   "id": "udon-nudelsuppe-mit-gemuese-und-mildem-miso",
+   "t": "Udon-Nudelsuppe mit Gemüse und mildem Miso",
+   "d": "Dicke Udon-Nudeln in milder Misobrühe mit Mais, Karotte und Frühlingszwiebel.",
+   "tags": [
+    "Vegetarisch",
+    "Suppe",
+    "Japanisch"
+   ],
+   "min": 25,
+   "art": "suppe"
+  },
+  {
+   "id": "ricotta-gnocchi-mit-tomatenbutter",
+   "t": "Ricotta-Gnocchi mit Tomatenbutter",
+   "d": "Fluffige selbst gemachte Ricotta-Nocken in Butter mit Kirschtomaten geschwenkt.",
+   "tags": [
+    "Vegetarisch",
+    "Pfanne",
+    "Italienisch"
+   ],
+   "min": 40,
+   "art": "kaese"
+  },
+  {
+   "id": "pasta-primavera-mit-erbsen-zucchini-und-sahne",
+   "t": "Pasta Primavera mit Erbsen, Zucchini und Sahne",
+   "d": "Frühlingsgemüse in leichter Sahnesoße mit Parmesan – bunt und schnell.",
+   "tags": [
+    "Vegetarisch",
+    "Pasta",
+    "Thermomix",
+    "Italienisch"
+   ],
+   "min": 25,
+   "art": "nudel"
+  },
+  {
+   "id": "topfenknoedel-mit-zwetschgenroester",
+   "t": "Topfenknödel mit Zwetschgenröster",
+   "d": "Flaumige Quarkknödel in Butterbröseln, dazu warme Zwetschgen.",
+   "tags": [
+    "Vegetarisch",
+    "Süß",
+    "Österreichisch"
+   ],
+   "min": 45,
+   "art": "suess"
+  },
+  {
+   "id": "quarkkeulchen-mit-apfelmus",
+   "t": "Quarkkeulchen mit Apfelmus",
+   "d": "Goldbraune Kartoffel-Quark-Plätzchen aus der Pfanne mit Apfelmus.",
+   "tags": [
+    "Vegetarisch",
+    "Süß",
+    "Pfanne",
+    "Deutsch"
+   ],
+   "min": 40,
+   "art": "suess"
+  },
+  {
+   "id": "gemuese-fruehlingsrollen-aus-dem-ofen-mit-reis",
+   "t": "Gemüse-Frühlingsrollen aus dem Ofen mit Reis",
+   "d": "Knusprige Röllchen mit Kraut-Karotten-Füllung, dazu Reis und milder Dip.",
+   "tags": [
+    "Vegetarisch",
+    "Ofen",
+    "Asiatisch"
+   ],
+   "min": 50,
+   "art": "gemuese"
+  },
+  {
+   "id": "spaetzle-mit-tomaten-rahm-und-mozzarella",
+   "t": "Spätzle mit Tomaten-Rahm und Mozzarella",
+   "d": "Frische Spätzle in cremiger Tomatensoße, mit Mozzarella geschmolzen.",
+   "tags": [
+    "Vegetarisch",
+    "Pfanne",
+    "Schwäbisch"
+   ],
+   "min": 30,
+   "art": "nudel"
+  },
+  {
+   "id": "kuerbis-orzo-mit-salbei-und-parmesan",
+   "t": "Kürbis-Orzo mit Salbei und Parmesan",
+   "d": "Cremige Kritharaki mit Hokkaido-Kürbis, etwas Salbeibutter und Parmesan.",
+   "tags": [
+    "Vegetarisch",
+    "One-Pot",
+    "Thermomix",
+    "Italienisch"
+   ],
+   "min": 30,
+   "art": "kuerbis"
+  },
+  {
+   "id": "cremiger-brokkoli-kaese-reis-mit-erbsen",
+   "t": "Cremiger Brokkoli-Käse-Reis mit Erbsen",
+   "d": "Reis aus dem Mixtopf mit Brokkoli, Erbsen und geschmolzenem Käse.",
+   "tags": [
+    "Vegetarisch",
+    "Thermomix",
+    "One-Pot",
+    "Amerikanisch"
+   ],
+   "min": 35,
    "art": "reis"
   }
  ]
