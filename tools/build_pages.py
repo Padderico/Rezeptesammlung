@@ -343,7 +343,7 @@ def app_data(plan, used, manifest):
     days = [dict(_pick(d, ("id", "short", "name", "date", "iso", "main", "reminders")),
                  meals=[_pick(m, ("slot", "kind", "recipe", "mode", "note", "badge")) for m in d.get("meals", [])])
             for d in plan.get("days", [])]
-    prep = _pick(plan.get("prep", {}), ("title", "short", "when", "intro", "timeline", "recipes", "recipeNote", "storage"))
+    prep = _pick(plan.get("prep", {}), ("title", "short", "when", "intro", "timeline", "recipes", "recipeNote", "storage", "custom"))
     from datetime import datetime
     from zoneinfo import ZoneInfo
     built = datetime.now(ZoneInfo("Europe/Berlin")).isoformat(timespec="minutes")
