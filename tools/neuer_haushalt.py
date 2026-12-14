@@ -77,8 +77,9 @@ def neu(ziel, a):
         (ziel / rel / ".gitkeep").touch()
     jetzt = datetime.datetime.now().astimezone().isoformat(timespec="minutes")
     schreibe(ziel / "app/daten/haushalt.json", {
-        "info": "Einstellungen dieses Kochbuddys (keine Namen): repo = öffentliches Repo mit GitHub Pages, daten = privates Repo, site = Adresse der Seite, gemeinsam = privates Repo der gemeinsamen GitHub-Organisation für Chat und geteilte Rezepte (leer = aus), haus = Kennung dieses Haushalts in gemeinsam/haushalte.json.",
-        "repo": a.repo, "daten": a.daten, "site": site, "gemeinsam": a.gemeinsam or "", "haus": a.haus or ""})
+        "info": "Einstellungen dieses Kochbuddys (keine Namen): repo = öffentliches Repo mit GitHub Pages, daten = privates Repo, site = Adresse der Seite, gemeinsam = privates Repo der gemeinsamen GitHub-Organisation für Chat und geteilte Rezepte (leer = aus), haus = Kennung dieses Haushalts in gemeinsam/haushalte.json. kind = Kinder essen mit (Kinder-Tipps und -Stempel), eisen = feste Eisen-Tage jeden zweiten Tag – beides nur einschalten, wenn der Steckbrief es so sagt.",
+        "repo": a.repo, "daten": a.daten, "site": site, "gemeinsam": a.gemeinsam or "", "haus": a.haus or "",
+        "kind": False, "eisen": False})
     schreibe(ziel / "app/daten/ablage.json", {"privat": True, "info": "Sterne, Notizen, Wischer, Nachrichten und Tausche der Koch-App liegen im privaten Repo."})
     schreibe(ziel / "app/daten/wochen.json", {"built": jetzt, "weeks": []})
     schreibe(ziel / "app/daten/neu.json", {"info": "Neuigkeiten für die Tour „Was ist neu?“ – neueste zuerst.", "items": []})

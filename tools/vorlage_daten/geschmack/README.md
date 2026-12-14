@@ -18,6 +18,8 @@ nach rechts gewischt = **like** (lecker), nach links = **nope** (lieber nicht), 
 
 ## Sterne und Kinder-Stempel
 
+(Den Kinder-Stempel zeigt die App nur, wenn in app/daten/haushalt.json `kind` eingeschaltet ist.)
+
 Jedes Rezept lässt sich in der Koch-App mit **1–5 Sternen** bewerten (auf der Rezeptseite, am Ende des Kochmodus und
 direkt in der Woche, sobald ein Gericht gegessen ist) und mit dem Stempel **„Für das Kind geeignet“** markieren
 (den Vornamen auf dem Stempel kennt nur das Gerät, er steht nirgends im Repo). Beides ist jederzeit änderbar.

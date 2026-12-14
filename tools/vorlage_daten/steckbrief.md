@@ -16,6 +16,7 @@ kommt ins öffentliche Repo.
 - Portionen (Erwachsene, Kinder):
 - Vorkochen am Wochenende (ja/nein, welcher Tag, wie lange):
 - Fleisch- und Fischtage pro Woche:
+- Feste Themen-Tage (z. B. Eisen-, Fisch- oder Veggie-Tag; leer = keine):
 - Ernährung, Unverträglichkeiten, was gar nicht geht:
 
 ## Küche

@@ -637,7 +637,7 @@
     const isToday = d.iso === today();
     const [, mo, dd] = d.iso.split("-").map(Number), fe = ironDays(w)(d.iso);
     let h = `<section class="card day${isToday ? " today hero" : ""}${open ? " open" : " compact"}${past && !open ? " past" : ""}" id="day-${d.id}">`;
-    if (isToday) h += `<div class="day-h" data-expand="${d.id}"><div class="hd"><span class="kick"><i></i>Heute${fe ? `<span class="kick-fe">${FE}Eisen-Tag fürs Kind</span>` : ""}</span><h2>${esc(d.name)}</h2></div><span class="date"><small>${MONTHS[mo - 1]}</small><b>${dd}</b></span></div>`;
+    if (isToday) h += `<div class="day-h" data-expand="${d.id}"><div class="hd"><span class="kick"><i></i>Heute${fe ? `<span class="kick-fe">${FE}${HAUS.kind ? "Eisen-Tag fürs Kind" : "Eisen-Tag"}</span>` : ""}</span><h2>${esc(d.name)}</h2></div><span class="date"><small>${MONTHS[mo - 1]}</small><b>${dd}</b></span></div>`;
     else h += `<div class="day-h" data-expand="${d.id}"><span class="date"><small>${MONTHS[mo - 1]}</small><b>${dd}</b></span><h2>${esc(d.name)}${fe ? ` <span class="fe-chip">${FE}Eisen-Tag</span>` : ""}</h2><span class="chev" aria-hidden="true">${NEXT}</span></div>`;
     if (isToday) return h + agendaHtml(w, d) + `</section>`;
     if (open && d.reminders && d.reminders.length) {
@@ -754,7 +754,7 @@
   function ironDays(w) {
     const evs = (w.checklist && w.checklist.evenings) || [], set = new Set(), known = new Set();
     evs.forEach((e, i) => { const t = eveTarget(w, e, i); known.add(t); if (/eisen/i.test(e.tag || "")) set.add(t); });
-    return (iso) => (known.has(iso) ? set.has(iso) : Math.round((new Date(iso + "T12:00") - new Date("2026-11-10T12:00")) / 86400000) % 2 === 0);
+    return (iso) => (known.has(iso) ? set.has(iso) : HAUS.eisen && Math.round((new Date(iso + "T12:00") - new Date("2026-11-10T12:00")) / 86400000) % 2 === 0);
   }
   const DAY_LONG = (iso) => DAYS[new Date(iso + "T12:00").getDay()];
   function currentEvening(w) {
@@ -801,7 +801,7 @@
       return `<li class="${steps[n] ? "done" : ""}" data-go="${n}">${ph.phase ? `<span class="phase">${esc(ph.phase)}</span><br>` : ""}<span class="stxt">${annotate(r, ph.text, k).html}</span>${readout(st)}${stepTimers(st).length ? `<div class="chips" style="margin-top:8px">${stepTimers(st).map((t) => `<span class="chip pump">${CLOCK}${esc(durText(t))}</span>`).join("")}</div>` : ""}</li>`;
     }).join("")}</ol></div>`;
     if (isOg) h += ogCard(r);
-    if (r.kid) h += `<div class="tip kid"><span class="tip-ico">${ICON_KID}</span><div><h3>Fürs Kind</h3><p style="margin:0">${esc(r.kid)}</p></div></div>`;
+    if (r.kid && HAUS.kind) h += `<div class="tip kid"><span class="tip-ico">${ICON_KID}</span><div><h3>Fürs Kind</h3><p style="margin:0">${esc(r.kid)}</p></div></div>`;
     if (r.store || !embedded) h += `<div class="card"><h3>Aufbewahren & Varianten</h3>${r.store ? `<p style="margin:6px 0 0">${esc(r.store)}</p>` : ""}${embedded ? "" : `<div class="freeze-line"><button type="button" class="btn small" data-freeze="${esc(ref)}">${SNOW} ${esc(freezeName(r))} einfrieren</button><span class="small muted">Etikett wird gedruckt · haltbar bis ${dmy(addMonthsIso(today(), freezeMonths(r)))} · ${vrCount(r.slug)}</span></div>`}</div>`;
     h += notesBox(r);
     h += rateBlock(r);
@@ -897,7 +897,7 @@
       h += `<div class="done-hero">${fotoOf(r.slug) ? `<span class="done-ph">${fotoImg(fotoOf(r.slug), 600)}</span>` : ART.plate}<h1>Fertig – guten Appetit!</h1><p class="muted">${c.start ? `Gekocht in ${Math.max(1, Math.round((Date.now() - c.start) / 60000))} Min.` : ""}</p></div>`;
       h += rateBlock(r, "Wie war's?");
       h += notesBox(r, { title: "Notiz fürs nächste Mal" });
-      if (r.kid) h += `<div class="tip kid"><span class="tip-ico">${ICON_KID}</span><div><h3>Fürs Kind</h3><p style="margin:0">${esc(r.kid)}</p></div></div>`;
+      if (r.kid && HAUS.kind) h += `<div class="tip kid"><span class="tip-ico">${ICON_KID}</span><div><h3>Fürs Kind</h3><p style="margin:0">${esc(r.kid)}</p></div></div>`;
       if (r.store) h += `<div class="card"><h3>Aufbewahren</h3><p style="margin:6px 0 0">${esc(r.store)}</p></div>`;
       h += `<div class="links"><a class="btn primary" href="#/" data-act="home">Zur Woche</a><button class="btn ghost" data-act="cook-restart">Von vorn</button></div>`;
       view.innerHTML = h + cookFoot(i, n);
@@ -1348,7 +1348,7 @@
     if (c.intro) h += `<p class="muted">${esc(c.intro)}</p>`;
     // Die Woche fürs Kind: Eisen-Tage auf einen Blick (Mo–So)
     const wk = [0, 1, 2, 3, 4, 5, 6].map((x) => addDays(w.week.start, x));
-    h += `<section class="fe-week" aria-label="Eisen-Tage dieser Woche"><div class="fe-row">${wk.map((iso) => `<span class="fd${iron(iso) ? " iron" : ""}${iso === t ? " now" : ""}${iso < t ? " past" : ""}"><small>${DAYS[new Date(iso + "T12:00").getDay()].slice(0, 2)}</small><b>${Number(iso.slice(8, 10))}</b>${iron(iso) ? FE : "<i></i>"}</span>`).join("")}</div>
+    if (HAUS.eisen) h += `<section class="fe-week" aria-label="Eisen-Tage dieser Woche"><div class="fe-row">${wk.map((iso) => `<span class="fd${iron(iso) ? " iron" : ""}${iso === t ? " now" : ""}${iso < t ? " past" : ""}"><small>${DAYS[new Date(iso + "T12:00").getDay()].slice(0, 2)}</small><b>${Number(iso.slice(8, 10))}</b>${iron(iso) ? FE : "<i></i>"}</span>`).join("")}</div>
       <p>${FE}<span><b>Eisen-Tag fürs Kind</b> – jeden zweiten Tag. Vorbereitet wird immer <b>am Abend davor</b>: Apfelmark bereitstellen, Hirse bzw. Hafer einweichen.</span></p></section>`;
     const evs = (c.evenings || []).map((e, i) => ({ e, i }));
     if (cur) evs.sort((a, b) => (a.i === cur.i ? -1 : b.i === cur.i ? 1 : 0));
@@ -1544,13 +1544,14 @@
      auch bei einem zweiten Haushalt mit eigenen Repos (tools/neuer_haushalt.py). Ohne Datei: aus der Adresse ableiten. */
   const HAUS = (() => {
     const m = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i), r = (location.pathname.split("/")[1] || "");
-    return m && r ? { repo: `${m[1]}/${r}`, daten: `${m[1]}/Einkaufsbuddy-Daten`, site: `${location.origin}/${r}/`, gemeinsam: "", haus: "" }
-      : { repo: "Padderico/Rezeptesammlung", daten: "Padderico/Einkaufsbuddy-Daten", site: "https://padderico.github.io/Rezeptesammlung/", gemeinsam: "", haus: "" };
+    return m && r ? { repo: `${m[1]}/${r}`, daten: `${m[1]}/Einkaufsbuddy-Daten`, site: `${location.origin}/${r}/`, gemeinsam: "", haus: "", kind: false, eisen: false }
+      : { repo: "Padderico/Rezeptesammlung", daten: "Padderico/Einkaufsbuddy-Daten", site: "https://padderico.github.io/Rezeptesammlung/", gemeinsam: "", haus: "", kind: true, eisen: true };
   })();
   let hausLoaded = null;
   function loadHaus() {
     return (hausLoaded = hausLoaded || getJSON("daten/haushalt.json").then((h) => {
       for (const k of ["repo", "daten", "site", "gemeinsam", "haus"]) if (h && typeof h[k] === "string" && (h[k] || k === "gemeinsam" || k === "haus")) HAUS[k] = h[k];
+      for (const k of ["kind", "eisen"]) if (h && typeof h[k] === "boolean") HAUS[k] = h[k];
       GH_REPO = HAUS.repo; DATA_REPO = HAUS.daten; SITE_URL = HAUS.site;
     }).catch(() => {}));
   }
@@ -2197,7 +2198,7 @@
     const s = rating(r.slug).s || 0;
     return `<span class="stars ${size}${s ? " set" : ""}" role="radiogroup" aria-label="Sterne für ${esc(r.title)}">${[1, 2, 3, 4, 5].map((n) => `<button type="button" role="radio" aria-checked="${n === s}" aria-label="${n} ${n === 1 ? "Stern" : "Sterne"}" data-star="${esc(r.slug)}|${n}" class="${n <= s ? "on" : ""}">${STAR5}</button>`).join("")}</span>`;
   }
-  const babyBtn = (r, label) => { const on = !!rating(r.slug).kind; return `<button type="button" class="baby-btn${on ? " on" : ""}${label ? " lbl" : ""}" data-kid="${esc(r.slug)}" aria-pressed="${on}" aria-label="Für ${esc(kidFor())} geeignet">${BABY}${label ? `<span>${on ? (kidName() ? esc(kidName()) + "-geeignet" : "Kindgerecht") : `Für ${esc(kidFor())} geeignet?`}</span>` : ""}</button>`; };
+  const babyBtn = (r, label) => { if (!HAUS.kind) return ""; const on = !!rating(r.slug).kind; return `<button type="button" class="baby-btn${on ? " on" : ""}${label ? " lbl" : ""}" data-kid="${esc(r.slug)}" aria-pressed="${on}" aria-label="Für ${esc(kidFor())} geeignet">${BABY}${label ? `<span>${on ? (kidName() ? esc(kidName()) + "-geeignet" : "Kindgerecht") : `Für ${esc(kidFor())} geeignet?`}</span>` : ""}</button>`; };
   function setStar(slug, patch) {
     const T = stars(), cur = { ...(T.r[slug] || {}) }, at = new Date().toISOString(), m = starMeta[slug] || {};
     Object.assign(cur, patch, { at });
@@ -2267,7 +2268,7 @@
   function drawReview() {
     const T = stars(), left = reviewList.filter((x) => !(T.r[x.slug] || {}).s && !T.skip[x.slug + "|" + x.wk]).length;
     openSheet(`<div class="review"><div class="rv-art">${ART.plate}</div><span class="eyebrow">Wochen-Check</span><h2>Wie hat's euch geschmeckt?</h2>
-      <p class="muted" style="margin:6px 0 4px">Bevor es weitergeht: kurz Sterne für die Gerichte der letzten Woche vergeben. Das Baby antippen, wenn es auch für ${esc(kidFor())} gepasst hat.</p>
+      <p class="muted" style="margin:6px 0 4px">Bevor es weitergeht: kurz Sterne für die Gerichte der letzten Woche vergeben.${HAUS.kind ? ` Das Baby antippen, wenn es auch für ${esc(kidFor())} gepasst hat.` : ""}</p>
       <ul class="rate-rows">${reviewList.map((x) => rateRow(x, true)).join("")}</ul>
       <button class="btn primary big" data-act="review-done"${left ? " disabled" : ""}>${left ? `Noch ${left} ${left === 1 ? "Gericht" : "Gerichte"} offen` : "Fertig – weiter geht's"}</button>
       ${starsSyncLine() ? `<p class="small muted" style="margin:12px 0 0">${starsSyncLine()}</p>` : ""}</div>`, { review: 1 });
