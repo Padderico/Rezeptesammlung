@@ -525,7 +525,7 @@
   async function renderWeek(view) {
     if (!weekId) { // neuer Haushalt: noch kein Plan – schon mal Wünsche an den Buddy, Chat und Entdecken
       let h = `<header class="top"><div><div class="eyebrow">Euer Kochbuddy</div><h1>Willkommen</h1></div></header>`;
-      h += `<div class="card first-plan"><h2>Der erste Wochenplan kommt bald</h2><p class="muted">Der Buddy schreibt ihn donnerstags früh für die kommende Woche. Bis dahin hilft es ihm sehr, wenn ihr ihm unten erzählt, was ihr gern esst.</p></div>`;
+      h += `<div class="card first-plan"><h2>Der erste Wochenplan kommt bald</h2><p class="muted">Der Buddy schreibt ihn donnerstags früh für die kommende Woche. Bis dahin hilft es ihm sehr, wenn ihr ihm unten erzählt, was ihr gern esst.</p>${ghToken() ? `<p class="small muted" style="margin:10px 0 0">Dieses Gerät speichert schon. <a href="#" data-act="gh-qr">Weiteres Gerät verbinden</a></p>` : ""}</div>`;
       try { h += chatUnread().length ? chatWeekCard() : ""; } catch (e) { /* Chat aus */ }
       h += msgCard("z. B. Unsere Lieblingsgerichte sind Lasagne und Linsensuppe. Gerade Lust auf Herbstliches, gern regional und saisonal, keine Pilze.");
       try { h += await discoverTeaser(); } catch (e) { /* Entdecken leer */ }
@@ -2964,7 +2964,7 @@
       <p class="small" style="margin:6px 0">Für den Chat und die geteilten Rezepte mit euren Freunden braucht dieses Gerät einen zweiten GitHub-Schlüssel – nur für das gemeinsame Repo.</p>
       <ol class="small" style="padding-left:20px;margin:8px 0">
         <li>Knopf unten antippen und bei GitHub einloggen. Resource owner: <b>${esc(org)}</b> (ist vorausgewählt).</li>
-        <li>Expiration: <b>No expiration</b>.</li>
+        <li>Expiration: <b>Custom</b> und ein Datum in knapp einem Jahr (länger lässt die Organisation nicht zu – danach hier einfach einen neuen Schlüssel eintragen).</li>
         <li>Repository access: <b>Only select repositories</b> → <b>${esc(repoName(HAUS.gemeinsam))}</b>.</li>
         <li>Permissions → Repository → <b>Contents: Read and write</b>. „Generate token“, kopieren und hier einfügen.</li>
       </ol>

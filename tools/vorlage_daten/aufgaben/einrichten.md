@@ -27,5 +27,6 @@ Organisation, Geheimnis) macht ihr selbst – die Anleitung dazu habt ihr bekomm
      einem Satz enden. Arbeite selbstständig ohne Rückfragen.“
 6. Lauf „Prüfen und veröffentlichen“ abwarten, die App unter {{SITE}}app/ öffnen und auf einem Gerät den
    GitHub-Schlüssel eintragen (Woche → „Speichern einrichten“), weitere Geräte per QR-Code.
-7. Den ersten Wochenplan nicht abwarten: die Aufgabe „Wochen-Speiseplan“ einmal von Hand starten, wenn die Familie das
+7. App-Updates kommen automatisch: Die Wochenaufgabe holt vor jedem Plan den neuesten App-Code (siehe wochenplan.md).
+8. Den ersten Wochenplan nicht abwarten: die Aufgabe „Wochen-Speiseplan“ einmal von Hand starten, wenn die Familie das
    möchte.
