@@ -22,7 +22,11 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import bring  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SITE = "https://padderico.github.io/Rezeptesammlung/"
+# Adresse der Seite aus app/daten/haushalt.json (so laufen die Werkzeuge auch beim zweiten Haushalt)
+try:
+    SITE = json.loads((ROOT / "app/daten/haushalt.json").read_text(encoding="utf-8"))["site"]
+except Exception:  # noqa: BLE001
+    SITE = "https://padderico.github.io/Rezeptesammlung/"
 
 
 def items_of(plan, hide):

@@ -6,7 +6,7 @@
 // Keine Namen, keine Schlüssel in dieser Datei.
 
 const BASE = "https://padderico.github.io/Rezeptesammlung/app/";
-const DATA_REPO = "Padderico/Einkaufsbuddy-Daten";
+let DATA_REPO = "Padderico/Einkaufsbuddy-Daten"; // wird beim Laden aus daten/haushalt.json übernommen
 const KEY = "kochbuddy.gh";
 const SCRIPT_NAME = "Kochbuddy";
 
@@ -71,6 +71,7 @@ async function load(now) {
   const t = isoOf(now), bust = `?t=${Math.floor(now.getTime() / 300000)}`;
   const old = readCache();
   try {
+    try { const h = await json(`${BASE}daten/haushalt.json${bust}`); if (h && h.daten) DATA_REPO = h.daten; } catch (e) { /* alte Seite ohne Datei */ }
     const idx = await json(`${BASE}daten/wochen.json${bust}`);
     const list = (idx.weeks || []).map((w) => ({ id: w.file.replace(/\.json$/, ""), start: w.start, file: w.file }))
       .filter((w) => addDays(w.start, 6) >= t);

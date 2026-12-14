@@ -70,6 +70,17 @@
       if (!r) throw Object.assign(new Error(d ? "Rezept fehlt" : "Die OG-Rezepte brauchen den Schlüssel dieses Geräts"), { code: "og" });
       return r;
     }
+    if (kind === "c") { // im Chat geschickt oder gemerkt
+      const m = chatSt().items[a], g = gtView()[a];
+      const d = (m && m.rezept && { ...m.rezept.data, title: m.rezept.t, tags: m.rezept.tags || m.rezept.data.tags || [] }) || (g && g.rezept);
+      if (!d) throw Object.assign(new Error("Dieses geteilte Rezept ist auf diesem Gerät nicht da"), { code: "og" });
+      return { ...d, ingredients: d.ingredients || [], steps: d.steps || [], prep: d.prep || [], base: d.base || 3, slug: `geteilt-${a}` };
+    }
+    if (kind === "p") { // aus der Sammlung des befreundeten Haushalts (dessen Seite)
+      const h = chatSt().haus[a];
+      if (!h || !h.site) throw Object.assign(new Error("Die geteilte Sammlung braucht den Gemeinsam-Schlüssel"), { code: "og" });
+      return { ...(await getJSON(`${h.site}app/daten/rezepte/${b}.json`)), slug: `p-${a}-${b}` };
+    }
     return getJSON(`daten/rezepte/${a}.json`);
   }
 
@@ -428,6 +439,8 @@
   /* ---------- Router ---------- */
   let inCooking = false;
   async function route() {
+    if (!embedded) await loadHaus();
+    if (gemReady() && !chatSyncing && Date.now() - chatLast > 30000) syncChat(true).then((ch) => { updateNavDot(); if (ch) softIfIdle(); });
     const h = decodeURIComponent(location.hash.slice(1) || "/");
     const parts = h.split("/").filter(Boolean);
     const view = $("#view");
@@ -435,10 +448,11 @@
     document.body.classList.toggle("cooking", inCooking);
     if (parts[0] === "verbinden") {
       if (validToken(parts[1])) { setGhToken(parts[1]); setTimeout(() => toast("Gerät verbunden – Tauschen ist eingerichtet"), 300); syncSwaps(true).then((ch) => { if (ch && !inCooking) rerenderSoft(); }); }
+      if (parts[2] === "g" && validToken(parts[3])) { setGemToken(parts[3]); syncChat(true); }
       navTo(parts[2] === "iphone" ? "#/iphone" : "#/", "replace"); return;
     }
-    if (parts[0] && !["r", "k", "vorkochen", "checkliste", "einkauf", "kammer", "entdecken", "rezepte", "vorrat", "iphone"].includes(parts[0])) { navTo("#/", "replace"); return; }
-    const nav = parts[0] === "r" && /^(og|a):/.test(parts[1] || "") ? "rezepte" : { "": "woche", r: "woche", vorkochen: "vorkochen", checkliste: "checkliste", einkauf: "einkauf", kammer: "einkauf", entdecken: "entdecken", rezepte: "rezepte", vorrat: "rezepte" }[parts[0] || ""] ?? "";
+    if (parts[0] && !["r", "k", "vorkochen", "checkliste", "einkauf", "kammer", "entdecken", "rezepte", "vorrat", "iphone", "chat"].includes(parts[0])) { navTo("#/", "replace"); return; }
+    const nav = parts[0] === "r" && /^(og|a|p|c):/.test(parts[1] || "") ? "rezepte" : { "": "woche", r: "woche", chat: "woche", vorkochen: "vorkochen", checkliste: "checkliste", einkauf: "einkauf", kammer: "einkauf", entdecken: "entdecken", rezepte: "rezepte", vorrat: "rezepte" }[parts[0] || ""] ?? "";
     $$("#nav a").forEach((a) => a.classList.toggle("on", a.dataset.nav === nav));
     try {
       if (!weeks.length) await loadIndex();
@@ -455,6 +469,7 @@
       else if (parts[0] === "vorrat") await renderVorrat(view);
       else if (parts[0] === "entdecken") await renderDiscover(view);
       else if (parts[0] === "iphone") await renderIphone(view);
+      else if (parts[0] === "chat") await renderChat(view);
       else await renderWeek(view);
     } catch (e) {
       if (navigator.onLine !== false) logError("Laden", e.message, e.stack);
@@ -508,7 +523,15 @@
   const expanded = {};
   let noticeOpen = false;
   async function renderWeek(view) {
-    if (!weekId) { view.innerHTML = `<div class="top"><h1>Kochbuddy</h1></div><p class="empty">Noch kein Wochenplan da.</p>`; return; }
+    if (!weekId) { // neuer Haushalt: noch kein Plan – schon mal Wünsche an den Buddy, Chat und Entdecken
+      let h = `<header class="top"><div><div class="eyebrow">Euer Kochbuddy</div><h1>Willkommen</h1></div></header>`;
+      h += `<div class="card first-plan"><h2>Der erste Wochenplan kommt bald</h2><p class="muted">Der Buddy schreibt ihn donnerstags früh für die kommende Woche. Bis dahin hilft es ihm sehr, wenn ihr ihm unten erzählt, was ihr gern esst.</p></div>`;
+      try { h += chatUnread().length ? chatWeekCard() : ""; } catch (e) { /* Chat aus */ }
+      h += msgCard("z. B. Unsere Lieblingsgerichte sind Lasagne und Linsensuppe. Gerade Lust auf Herbstliches, gern regional und saisonal, keine Pilze.");
+      try { h += await discoverTeaser(); } catch (e) { /* Entdecken leer */ }
+      try { h += chatUnread().length ? "" : chatWeekCard(); } catch (e) { /* Chat aus */ }
+      view.innerHTML = h; return;
+    }
     const w = withSwaps(await week());
     const ups = embedded ? [] : await bringUpdates();
     const t = today();
@@ -524,6 +547,7 @@
     html += planMissingBanner();
     html += actionBanners(ups, "todo");
     html += msgBanner();
+    try { if (chatUnread().length) html += chatWeekCard(); } catch (e) { /* Chat aus */ }
     try { html += vrSoonBanner(); } catch (e) { logError("Bald verbrauchen", e.message, e.stack); }
     if (installEvt && S.settings.installHint && !standalone()) {
       html += `<div class="banner"><p>Als App auf dem Handy installieren?</p><button class="btn small" data-act="install">Installieren</button><button class="icon-btn" style="width:40px;height:40px;background:transparent;border:0;color:inherit" data-act="nohint" aria-label="Ausblenden">${CLOSE}</button></div>`;
@@ -552,6 +576,7 @@
     html += actionBanners(ups, "info");
     html += await discoverTeaser();
     html += msgCard();
+    try { if (!chatUnread().length) html += chatWeekCard(); } catch (e) { /* Chat aus */ }
     if (w.notice) html += `<div class="notice${noticeOpen ? "" : " clamp"}" data-act="notice"><b class="nt">Hinweis zum Plan</b><span>${esc(w.notice)}</span><i class="more">${noticeOpen ? "weniger" : "ganz lesen"}</i></div>`;
     html += `</div><div class="wk-rest">`;
     const rest = ordered.filter((d) => d !== todayDay);
@@ -748,12 +773,14 @@
     const fromWeek = ref.startsWith("w:");
     const slot = fromWeek ? mealSlot(ref) : null;
     const eat = S.eat[ref] || (slot && S.settings.eat[slot]) || "";
-    let h = `<div class="r-topbar"><a class="back" href="${fromWeek ? "#/" : "#/rezepte"}" data-act="back" data-fallback="${fromWeek ? "#/" : "#/rezepte"}">${BACK}Zurück</a>${embedded ? "" : `<button type="button" class="freeze-btn" data-freeze="${esc(ref)}" aria-label="Einfrieren: in den Vorrat und Etikett drucken" title="${esc(freezeName(r))} einfrieren">${SNOW}<span>Einfrieren</span></button>`}</div>`;
+    const shareBtn = gemReady() ? `<button type="button" class="freeze-btn share-btn" data-chatshare="${esc(ref)}" aria-label="Rezept an ${esc(partnerLabel())} schicken" title="An ${esc(partnerLabel())} schicken">${SHARE}<span>Schicken</span></button>` : "";
+    let h = `<div class="r-topbar"><a class="back" href="${fromWeek ? "#/" : "#/rezepte"}" data-act="back" data-fallback="${fromWeek ? "#/" : "#/rezepte"}">${BACK}Zurück</a>${shareBtn}${embedded ? "" : `<button type="button" class="freeze-btn" data-freeze="${esc(ref)}" aria-label="Einfrieren: in den Vorrat und Etikett drucken" title="${esc(freezeName(r))} einfrieren">${SNOW}<span>Einfrieren</span></button>`}</div>`;
     if (canBT()) loadNiim().catch(() => {});
     const c = tone(r.tags), timed = !!(r.time && r.time.total), share = timed ? Math.max(4, Math.min(100, Math.round((r.time.active / r.time.total) * 100))) : 100;
     const isOg = ref.startsWith("og:"), perRecipe = r.unit === "Rezept";
     h += fotoHero(r);
-    h += `<div class="r-head${c ? " t-" + c : ""}${r.slug && rating(r.slug).kind ? " stamped" : ""}">${isOg ? ogKick(r) : ""}<div class="chips">${tagChips(r.tags, 6)}</div><h1>${esc(r.title)}</h1>${stampHtml(r)}</div>`;
+    const fromWho = ref.startsWith("p:") ? hausName(ref.split(":")[1]) : ref.startsWith("c:") ? (() => { const m = chatSt().items[ref.split(":")[1]], g = gtView()[ref.split(":")[1]]; return m ? hausName(m.von) : g ? g.von : ""; })() : "";
+    h += `<div class="r-head${c ? " t-" + c : ""}${r.slug && rating(r.slug).kind ? " stamped" : ""}">${isOg ? ogKick(r) : ""}${fromWho ? `<span class="from-kick">${SHARE}${ref.startsWith("p:") ? "Aus der Sammlung von" : "Geschickt von"} ${esc(fromWho)}</span>` : ""}<div class="chips">${tagChips(r.tags, 6)}</div><h1>${esc(r.title)}</h1>${stampHtml(r)}</div>`;
     if (timed) h += `<div class="facts"><div class="fact"><b>${r.time.total}</b><span>Min. gesamt</span></div><div class="fact active"><b>${r.time.active}</b><span>Min. aktiv</span></div><div class="fact"><b>${r.steps.length}</b><span>Schritte</span></div>
       <div class="tbar" aria-hidden="true"><i style="width:${share}%"></i></div>${r.time.active < r.time.total ? `<p class="tlegend"><i></i>Aktiv am Herd: ${r.time.active} Min. – die übrige Zeit gart es von allein.</p>` : ""}</div>`;
     else h += `<div class="facts"><div class="fact"><b>${r.ingredients.length}</b><span>Zutaten</span></div><div class="fact"><b>${r.steps.length}</b><span>Schritte</span></div><div class="fact"><b>${r.steps.some((s) => s.dev === "tm") ? "TM31" : "–"}</b><span>${r.steps.some((s) => s.dev === "tm") ? "Thermomix" : "ohne Thermomix"}</span></div>${isOg ? `<p class="tlegend">Gesamtzeit steht nicht im Original – die Zeiten der einzelnen Schritte schon.</p>` : ""}</div>`;
@@ -1044,6 +1071,7 @@
   }
   async function renderPrep(view) {
     if (!weeks.length) await loadIndex();
+    if (!weeks.length) { view.innerHTML = `<header class="top"><div><div class="eyebrow">Vorkochen</div><h1>Vorkoch-Block</h1></div></header><p class="empty">Der Vorkoch-Block kommt mit dem ersten Wochenplan.</p>`; return; }
     const wid = prepWid(), act = prepActiveId(), edit = prepEditable(wid);
     const w = await week(wid), p = w.prep || {};
     const chips = weeks.length > 1 ? `<div class="seg wk-seg" role="group" aria-label="Woche wählen">${weeks.slice().reverse().map((x) => `<button data-prepweek="${esc(x.id)}" aria-pressed="${x.id === wid}"${x.id === act ? ' class="now" title="Aktuelle Planwoche"' : ""}>KW ${x.kw}</button>`).join("")}</div>` : "";
@@ -1290,6 +1318,7 @@
     return { cls: open ? " full" : " full folded", attrs: ` data-clfold="${key}" role="button" aria-expanded="${open}"`, extra: `<small class="cl-done">${done}</small>`, chev: `<span class="chev cl-chev" aria-hidden="true">${NEXT}</span>` };
   }
   async function renderChecklist(view) {
+    if (!weekId) { view.innerHTML = `<header class="top"><div><div class="eyebrow">Abend-Checkliste</div><h1>Checkliste</h1></div></header><p class="empty">Die Checkliste kommt mit dem ersten Wochenplan.</p>`; return; }
     const w = withSwaps(await week());
     const c = w.checklist || {};
     const cur = currentEvening(w), iron = ironDays(w), t = today();
@@ -1455,6 +1484,7 @@
   async function updateNavDot() {
     let n = 0;
     try { n = (await bringUpdates()).length; } catch (e) { n = 0; }
+    try { n += chatUnread().length; } catch (e) { /* Chat aus */ }
     const a = $('#nav a[data-nav="woche"]'); if (a) a.classList.toggle("dot", n > 0);
     let soon = 0; try { soon = vrSoon().length; } catch (e) { soon = 0; }
     const r = $('#nav a[data-nav="rezepte"]'); if (r) r.classList.toggle("dot", soon > 0);
@@ -1510,16 +1540,31 @@
      Getauscht wird sofort in der App; gespeichert wird in tausch/<woche>.json im Rezept-Repo (nur Tage und Gerichtsnamen).
      Lesen geht ohne Schlüssel über GitHub Pages, Schreiben braucht einen Schlüssel mit Schreibrecht auf das Repo.
      Die stündliche Antwort-Aufgabe übernimmt offene Tausche abends gegen 21 Uhr in Plan, Bring-Liste und PDF. */
-  const GH_REPO = "Padderico/Rezeptesammlung";
+  /* Welche Repos und welche Seite zu diesem Kochbuddy gehören, steht in app/daten/haushalt.json – so läuft dieselbe App
+     auch bei einem zweiten Haushalt mit eigenen Repos (tools/neuer_haushalt.py). Ohne Datei: aus der Adresse ableiten. */
+  const HAUS = (() => {
+    const m = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i), r = (location.pathname.split("/")[1] || "");
+    return m && r ? { repo: `${m[1]}/${r}`, daten: `${m[1]}/Einkaufsbuddy-Daten`, site: `${location.origin}/${r}/`, gemeinsam: "", haus: "" }
+      : { repo: "Padderico/Rezeptesammlung", daten: "Padderico/Einkaufsbuddy-Daten", site: "https://padderico.github.io/Rezeptesammlung/", gemeinsam: "", haus: "" };
+  })();
+  let hausLoaded = null;
+  function loadHaus() {
+    return (hausLoaded = hausLoaded || getJSON("daten/haushalt.json").then((h) => {
+      for (const k of ["repo", "daten", "site", "gemeinsam", "haus"]) if (h && typeof h[k] === "string" && (h[k] || k === "gemeinsam" || k === "haus")) HAUS[k] = h[k];
+      GH_REPO = HAUS.repo; DATA_REPO = HAUS.daten; SITE_URL = HAUS.site;
+    }).catch(() => {}));
+  }
+  const repoName = (full) => String(full || "").split("/")[1] || full;
+  let GH_REPO = HAUS.repo;
   const GH_KEY = "kochbuddy.gh";
-  const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Kochbuddy&description=Koch-App%3A%20Rezeptesammlung%20und%20Einkaufsbuddy-Daten&target_name=Padderico&expires_in=none&contents=write";
+  const tokenUrl = (owner, name, desc) => `https://github.com/settings/personal-access-tokens/new?name=${encodeURIComponent(name)}&description=${encodeURIComponent(desc)}&target_name=${encodeURIComponent(owner)}&expires_in=none&contents=write`;
   const ghToken = () => { try { return JSON.parse(localStorage.getItem(GH_KEY) || "{}").token || ""; } catch (e) { return ""; } };
   const setGhToken = (t) => { try { if (t) localStorage.setItem(GH_KEY, JSON.stringify({ token: t, at: Date.now() })); else localStorage.removeItem(GH_KEY); } catch (e) { /* gesperrt */ } };
   const validToken = (t) => /^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(t || "");
   /* Private Ablage: Sobald app/daten/ablage.json {"privat": true} sagt, liegen Sterne, Notizen, Wischer und Tausche
      im privaten Repo Einkaufsbuddy-Daten. Der Schlüssel des Geräts braucht dann Zugriff auf beide Repos.
      Ohne Zugriff speichert die App nur auf dem Gerät weiter (nichts geht verloren) und zeigt oben einen Hinweis. */
-  const DATA_REPO = "Padderico/Einkaufsbuddy-Daten";
+  let DATA_REPO = HAUS.daten;
   let ablage = { privat: false }, privOk = null, privAt = 0;
   async function loadAblage() {
     try { const a = await getJSON("daten/ablage.json", true); ablage = a && a.privat ? a : { privat: false }; } catch (e) { ablage = { privat: false }; }
@@ -1536,8 +1581,8 @@
     save();
   }
   async function gh(method, path, body, repo = GH_REPO) {
-    const t = ghToken();
-    if (!t) throw Object.assign(new Error("Kein Schlüssel auf diesem Gerät"), { code: "notoken" });
+    const gem = !!HAUS.gemeinsam && repo === HAUS.gemeinsam, t = gem ? gemToken() : ghToken();
+    if (!t) throw Object.assign(new Error(gem ? "Kein Gemeinsam-Schlüssel auf diesem Gerät" : "Kein Schlüssel auf diesem Gerät"), { code: "notoken" });
     let res;
     try {
       res = await fetch(`https://api.github.com/repos/${repo}${path}`, {
@@ -1548,7 +1593,7 @@
     } catch (e) { throw Object.assign(new Error("Gerade kein Netz"), { code: "offline" }); }
     if (method === "GET" && res.status === 404) return null;
     if (res.status === 401) throw Object.assign(new Error("Schlüssel ungültig oder abgelaufen"), { code: "auth" });
-    if (res.status === 403 || res.status === 404) throw Object.assign(new Error(repo === GH_REPO ? "Schlüssel darf die Rezeptesammlung nicht beschreiben" : "Schlüssel darf die private Ablage (Einkaufsbuddy-Daten) nicht beschreiben"), { code: "auth" });
+    if (res.status === 403 || res.status === 404) throw Object.assign(new Error(gem ? "Gemeinsam-Schlüssel hat keinen Zugriff auf das gemeinsame Repo" : repo === GH_REPO ? "Schlüssel darf die Rezeptesammlung nicht beschreiben" : "Schlüssel darf die private Ablage nicht beschreiben"), { code: "auth" });
     if (!res.ok) throw Object.assign(new Error("GitHub antwortet " + res.status), { code: res.status });
     return res.status === 204 ? null : res.json();
   }
@@ -1679,13 +1724,13 @@
       <ol class="small" style="padding-left:20px;margin:8px 0">
         <li>Knopf unten antippen und bei GitHub einloggen. Name, Rechte (<b>Contents: Read and write</b>) und Ablauf sind schon vorausgefüllt.</li>
         <li>Expiration: <b>No expiration</b> (kein Ablaufdatum) – dann läuft der Schlüssel nie ab.</li>
-        <li>Repository access: <b>Only select repositories</b> → <b>Rezeptesammlung</b> und <b>Einkaufsbuddy-Daten</b>.</li>
+        <li>Repository access: <b>Only select repositories</b> → <b>${esc(repoName(GH_REPO))}</b> und <b>${esc(repoName(DATA_REPO))}</b>.</li>
         <li>„Generate token“, Schlüssel kopieren und hier einfügen. Andere Geräte danach per QR-Code verbinden.</li>
       </ol>
-      <a class="btn small" href="${TOKEN_URL}" target="_blank" rel="noopener">GitHub öffnen</a>
+      <a class="btn small" href="${tokenUrl(GH_REPO.split("/")[0], "Kochbuddy", `Koch-App: ${repoName(GH_REPO)} und ${repoName(DATA_REPO)}`)}" target="_blank" rel="noopener">GitHub öffnen</a>
       <input class="field" style="margin-top:12px" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" data-ghtoken>
       <button class="btn primary big" style="margin-top:10px" data-act="gh-save">Prüfen und speichern</button>
-      <p class="small muted" style="margin:10px 0 0">Schon auf einem anderen Gerät eingerichtet? Dort in der Woche unter den Ersatzgerichten „Weiteres Gerät verbinden“ antippen und den QR-Code mit diesem Gerät scannen.</p>`);
+      <p class="small muted" style="margin:10px 0 0">Schon auf einem anderen Gerät eingerichtet? Dort in der Woche unter den Ersatzgerichten „Weiteres Gerät verbinden“ antippen und den QR-Code mit diesem Gerät scannen.</p>${gemOn() ? `<p class="small" style="margin:10px 0 0">Chat und geteilte Rezepte mit Freunden: <a href="#" data-act="gem-setup">Gemeinsam-Schlüssel eintragen</a>${gemToken() ? " (auf diesem Gerät schon da)" : ""}.</p>` : ""}`);
   }
   async function saveToken() {
     const inp = $("[data-ghtoken]"), t = ((inp && inp.value) || "").trim();
@@ -1694,7 +1739,7 @@
     setGhToken(t);
     try {
       const repo = await gh("GET", "");
-      if (!repo) throw Object.assign(new Error("Repo nicht gefunden – beim Schlüssel „Rezeptesammlung“ auswählen"), { code: "auth" });
+      if (!repo) throw Object.assign(new Error(`Repo nicht gefunden – beim Schlüssel „${repoName(GH_REPO)}“ auswählen`), { code: "auth" });
     } catch (e) { setGhToken(old); toast(e.code === "offline" ? "Gerade kein Netz – bitte später nochmal" : e.message); return; }
     syncMark(true);
     await loadAblage();
@@ -1702,8 +1747,8 @@
     if (priv == null) { try { priv = !!(await gh("GET", "", null, DATA_REPO)); } catch (e) { priv = false; } }
     closeSheet();
     openSheet(`<h2>Schlüssel geprüft</h2><ul class="checks" style="margin:10px 0">
-      <li class="check on">${CHECK}<span class="txt"><b>Rezeptesammlung</b> – Zugriff ok</span></li>
-      <li class="check${priv ? " on" : ""}">${CHECK}<span class="txt"><b>Einkaufsbuddy-Daten</b> – ${priv ? "Zugriff ok" : "kein Zugriff: Repo fehlt noch oder ist beim Schlüssel nicht ausgewählt"}</span></li></ul>
+      <li class="check on">${CHECK}<span class="txt"><b>${esc(repoName(GH_REPO))}</b> – Zugriff ok</span></li>
+      <li class="check${priv ? " on" : ""}">${CHECK}<span class="txt"><b>${esc(repoName(DATA_REPO))}</b> – ${priv ? "Zugriff ok" : "kein Zugriff: Repo fehlt noch oder ist beim Schlüssel nicht ausgewählt"}</span></li></ul>
       <p class="small muted">${priv ? "Alles bereit – Sterne, Notizen, Wischer und Tausche werden sicher gespeichert." : "Bis das private Repo erreichbar ist, speichert die App wie bisher in der Rezeptesammlung. Nichts geht verloren."}</p>
       <button class="btn primary big" data-act="sheet-close">Gut</button>`);
     syncStars(true); syncNotes(true);
@@ -1714,7 +1759,7 @@
   async function qrSheet() {
     const t = ghToken();
     if (!t) { tokenSheet(); return; }
-    const url = `${location.origin}${location.pathname}#/verbinden/${t}`;
+    const g2 = gemOn() ? gemToken() : "", url = `${location.origin}${location.pathname}#/verbinden/${t}${g2 ? `/g/${g2}` : ""}`;
     let svg = "";
     try { const qr = (await import("./vendor/qrcode.mjs")).default(0, "M"); qr.addData(url); qr.make(); svg = qr.createSvgTag({ cellSize: 5, margin: 3, scalable: true }); } catch (e) { svg = ""; }
     openSheet(`<h2>Weiteres Gerät verbinden</h2><p class="small" style="margin:6px 0 10px">Mit der Kamera des anderen Geräts scannen. Danach speichert auch dieses Gerät Sterne, Notizen, Wischer und Tausche.</p>
@@ -2434,12 +2479,12 @@
     const st = pending ? (ghToken() ? "wird gesendet …" : "noch auf diesem Gerät") : m.antwort ? "beantwortet" : "beim Buddy, Antwort folgt";
     return `<li class="${isNew ? "new" : ""}"><p class="mq">${esc(m.text)}</p><div class="msg-meta"><small>${noteDate(m.at)} · ${st}</small>${isNew ? `<span class="chip pump">Neue Antwort</span>` : ""}</div>${m.antwort ? `<div class="ma"><b>Dein Buddy</b><p>${esc(m.antwort.text)}</p></div>` : ""}</li>`;
   }
-  function msgCard() {
+  function msgCard(hint) {
     const list = msgList(), shown = list.slice(0, 2);
     let h = `<section class="card notes-box msg-card" id="msg-card"><h3 class="nb-h">${CHAT}Nachricht an den Buddy</h3>`;
-    h += `<p class="small muted" style="margin:4px 0 8px">Wünsche, Fragen oder Änderungen am Plan – der Buddy antwortet meist innerhalb einer Stunde (7–22 Uhr), hier und per Mail.</p>`;
+    h += `<p class="small muted" style="margin:4px 0 8px">Wünsche, Fragen oder Änderungen am Plan – und gern auch eure Lieblingsgerichte, worauf ihr gerade Lust habt oder ob regional und saisonal. Der Buddy merkt sich das und antwortet meist innerhalb einer Stunde (7–22 Uhr).</p>`;
     if (shown.length) h += `<ul class="msg-list">${shown.map(msgItem).join("")}</ul>`;
-    h += `<textarea class="note-in" rows="2" data-msgin placeholder="z. B. Mittwochabend sind wir auswärts essen">${esc(msgDraft)}</textarea>`;
+    h += `<textarea class="note-in" rows="2" data-msgin placeholder="${esc(hint || "z. B. Mittwochabend sind wir auswärts essen")}">${esc(msgDraft)}</textarea>`;
     h += `<div class="nb-btns"><button type="button" class="btn small primary" data-act="msg-send">Senden</button>${list.length > 2 ? `<button type="button" class="btn small ghost" data-act="msg-all">Alle ${list.length} Nachrichten</button>` : ""}</div>`;
     const line = embedded ? "In der Vorschau wird nichts gesendet." : !ghToken() ? `Damit Nachrichten beim Buddy ankommen: <a href="#" data-act="gh-setup">einmalig Speichern einrichten</a>` : "";
     if (line) h += `<p class="small muted" style="margin:10px 0 0">${line}</p>`;
@@ -2727,18 +2772,243 @@
     }
   }
 
+  /* ---------- Gemeinsam: Chat zwischen befreundeten Haushalten, Rezepte schicken, geteilte Sammlung ----------
+     Beide Haushalte haben eigene Repos (eigene Konten). Gemeinsam ist nur ein privates Repo in einer kleinen
+     GitHub-Organisation (HAUS.gemeinsam), erreichbar mit einem zweiten Schlüssel je Gerät (Fein-Schlüssel gelten
+     immer nur für einen Besitzer). Darin:
+       haushalte.json   {haushalte: {h1: {name, site}, h2: {name, site}}} – Namen stehen nur hier, nie im öffentlichen Code
+       chat/<JJJJ-MM>.json  {items: {id: {von, text, at, rezept?: {t, quelle, slug, tags, data}}}}
+     Geschickte Rezepte sind vollständig in der Nachricht enthalten (auch eigene, private Rezepte). „Merken“ legt
+     sie in die eigene private Ablage (geteilt/rezepte.json) – dort findet sie der eigene Buddy und plant sie ein.
+     Die Rezepte des anderen Haushalts kommen direkt von dessen Seite (öffentlich, ohne Schlüssel lesbar). */
+  const GEM_KEY = "kochbuddy.gh2";
+  const gemToken = () => { try { return JSON.parse(localStorage.getItem(GEM_KEY) || "{}").token || ""; } catch (e) { return ""; } };
+  const setGemToken = (t) => { try { if (t) localStorage.setItem(GEM_KEY, JSON.stringify({ token: t, at: Date.now() })); else localStorage.removeItem(GEM_KEY); } catch (e) { /* gesperrt */ } };
+  const gemOn = () => !embedded && !!HAUS.gemeinsam;
+  const gemReady = () => gemOn() && !!gemToken() && !!HAUS.haus;
+  const CHAT_INFO = "Chat zwischen befreundeten Haushalten aus dem Kochbuddy. items[id] = {von: Haushalt aus haushalte.json, text, at, rezept?: {t: Titel, quelle, slug, tags, data: das ganze Rezept}}. Schreibt die App; nicht für die Buddys.";
+  const GT_PATH = "/contents/geteilt/rezepte.json";
+  const GT_INFO = "Rezepte, die befreundete Haushalte im Kochbuddy-Chat geschickt haben und die hier mit „Merken“ gespeichert wurden. items[id] = {titel, von (Haushalt), at (gemerkt), stern: true = bald einplanen, rezept: vollständiges Rezept im App-Format}. Schreibt die App; der Buddy plant gemerkte Rezepte wie Stern-Gerichte ein.";
+  const SHARE = '<svg class="ico" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M5 12.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5.5"/></svg>';
+  const chatSt = () => { const C = (S.chat = S.chat || {}); C.items = C.items || {}; C.ops = C.ops || []; C.seenAt = C.seenAt || ""; C.haus = C.haus || {}; return C; };
+  const gtSt = () => { const G = (S.geteilt = S.geteilt || {}); G.items = G.items || {}; G.ops = G.ops || []; return G; };
+  const ym = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+  const chatPath = (m) => `/contents/chat/${m}.json`;
+  const hausName = (id) => { const h = chatSt().haus[id]; return (h && h.name) || "Freunde"; };
+  const partners = () => Object.entries(chatSt().haus).filter(([id, h]) => id !== HAUS.haus && h && h.name).map(([id, h]) => ({ id, ...h }));
+  const partnerLabel = () => { const p = partners(); return p.length === 1 ? p[0].name : p.length ? "euren Freunden" : "euren Freunden"; };
+  const chatList = () => Object.entries(chatSt().items).map(([id, m]) => ({ id, ...m })).sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
+  const chatUnread = () => { const C = chatSt(); return chatList().filter((m) => m.von !== HAUS.haus && m.at > C.seenAt); };
+  function chatMarkSeen() { const C = chatSt(), last = chatList().filter((m) => m.von !== HAUS.haus).pop(); if (last && last.at > C.seenAt) { C.seenAt = last.at; save(); updateNavDot(); } }
+  let chatSyncing = null, chatLast = 0, chatTimer = null;
+  const scheduleChatPush = (ms = 400) => { clearTimeout(chatTimer); chatTimer = setTimeout(() => syncChat(true).then((ch) => { if (ch) softIfIdle(); }), ms); };
+  function syncChat(force) {
+    if (!gemReady()) return Promise.resolve(false);
+    if (chatSyncing) return chatSyncing;
+    if (!force && Date.now() - chatLast < 45000 && !chatSt().ops.length) return Promise.resolve(false);
+    let failed = false;
+    chatSyncing = (async () => {
+      const C = chatSt(), before = JSON.stringify([C.items, C.haus]);
+      try {
+        if (!C.hausAt || Date.now() - C.hausAt > 6 * 3600000 || !Object.keys(C.haus).length) {
+          const r = await gh("GET", "/contents/haushalte.json", null, HAUS.gemeinsam);
+          if (r) { const d = JSON.parse(b64d(r.content)); C.haus = d.haushalte || {}; C.hausAt = Date.now(); }
+        }
+        const now = new Date(), months = [ym(now), ym(new Date(now.getFullYear(), now.getMonth() - 1, 1))];
+        // eigene neue Nachrichten in die Datei des aktuellen Monats
+        for (let k = 0; k < 3 && C.ops.length; k++) {
+          const r = await gh("GET", chatPath(months[0]), null, HAUS.gemeinsam), data = r ? JSON.parse(b64d(r.content)) : {};
+          const items = data.items || {}, ops = C.ops.slice();
+          for (const o of ops) items[o.id] = o.m;
+          const out = { info: CHAT_INFO, items, updated: new Date().toISOString() };
+          try {
+            await gh("PUT", chatPath(months[0]), { message: `Kochbuddy-Chat: ${ops.length} ${ops.length === 1 ? "Nachricht" : "Nachrichten"}`, content: b64e(JSON.stringify(out, null, 1) + "\n"), ...(r ? { sha: r.sha } : {}) }, HAUS.gemeinsam);
+            C.ops = C.ops.slice(ops.length); break;
+          } catch (e) { if (e.code === 409 || e.code === 422) continue; throw e; }
+        }
+        const next = {};
+        for (const m of months.slice().reverse()) {
+          const r = await gh("GET", chatPath(m), null, HAUS.gemeinsam);
+          if (r) Object.assign(next, JSON.parse(b64d(r.content)).items || {});
+        }
+        for (const o of C.ops) next[o.id] = o.m; // noch nicht gesendet
+        // ältere Nachrichten (vor dem Vormonat) bleiben auf dem Gerät stehen
+        for (const [id, m] of Object.entries(C.items)) if (!next[id] && m.at < `${months[1]}-01`) next[id] = m;
+        C.items = next; chatLast = Date.now(); save(); syncMark(true);
+        delete C.err;
+      } catch (e) { failed = true; if (e.code !== "offline") C.err = { msg: e.message, at: Date.now() }; save(); }
+      return before !== JSON.stringify([C.items, C.haus]);
+    })().finally(() => { chatSyncing = null; if (!failed && chatSt().ops.length) scheduleChatPush(300); }); // währenddessen Geschriebenes gleich hinterher
+    return chatSyncing;
+  }
+  /* Rezept für den Chat einpacken: das ganze Rezept, ohne Geräte-Zustand und ohne Wochen-Bezug */
+  async function chatRecipe(ref) {
+    const r = await getRecipe(ref), q = ref.split(":")[0];
+    const keep = ["title", "tags", "time", "base", "unit", "servingsNote", "ingredients", "prep", "steps", "kid", "store", "page", "bring", "einfrieren"];
+    const data = {}; for (const k of keep) if (r[k] != null) data[k] = r[k];
+    return { t: r.title, quelle: q, slug: r.slug || ref.split(":").pop(), tags: (r.tags || []).slice(0, 6), data };
+  }
+  async function chatSend(text, ref) {
+    text = String(text || "").trim().slice(0, 1500);
+    if (!text && !ref) { toast("Erst etwas eintippen"); return false; }
+    if (!gemReady()) { gemSheet(); return false; }
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at = new Date().toISOString();
+    const m = { von: HAUS.haus, text, at };
+    if (ref) { try { m.rezept = await chatRecipe(ref); } catch (e) { toast("Rezept konnte nicht geladen werden"); return false; } }
+    if (JSON.stringify(m).length > 200000) { toast("Das Rezept ist zu groß zum Schicken"); return false; }
+    const C = chatSt(); C.ops.push({ id, m }); C.items[id] = m; C.seenAt = at > C.seenAt ? at : C.seenAt; save();
+    if (navigator.vibrate && S.settings.vibrate) navigator.vibrate(10);
+    scheduleChatPush(200);
+    return true;
+  }
+  /* Gemerkte Rezepte aus dem Chat: eigene private Ablage, damit der Buddy sie einplant */
+  const gtView = () => { const G = gtSt(), I = { ...G.items }; for (const o of G.ops) { if (o.op === "add") I[o.id] = o.it; else if (o.op === "del") delete I[o.id]; } return I; };
+  function gtToggle(id) {
+    const m = chatSt().items[id], G = gtSt(), on = !!gtView()[id];
+    if (on) G.ops.push({ op: "del", id, at: new Date().toISOString() });
+    else if (m && m.rezept) G.ops.push({ op: "add", id, it: { titel: m.rezept.t, von: hausName(m.von), at: new Date().toISOString(), stern: true, rezept: { ...m.rezept.data, title: m.rezept.t, tags: m.rezept.tags || m.rezept.data.tags || [] } } });
+    else return;
+    save(); toast(on ? "Nicht mehr gemerkt" : "Gemerkt – der Buddy plant es bald ein"); rerenderSoft();
+    clearTimeout(gtTimer); gtTimer = setTimeout(() => syncGeteilt(), 1500);
+  }
+  let gtTimer = null;
+  async function syncGeteilt() {
+    const G = gtSt();
+    if (embedded || !ablage.privat || !dataReady() || !ghToken()) return false;
+    try {
+      for (let k = 0; k < 3; k++) {
+        const r = await gh("GET", GT_PATH, null, DATA_REPO), data = r ? JSON.parse(b64d(r.content)) : {}, ops = G.ops.slice();
+        const items = data.items || {};
+        if (!ops.length) { const ch = JSON.stringify(items) !== JSON.stringify(G.items); G.items = items; save(); return ch; }
+        for (const o of ops) { if (o.op === "add") items[o.id] = o.it; else if (o.op === "del") delete items[o.id]; }
+        try {
+          await gh("PUT", GT_PATH, { message: `Koch-App: geteiltes Rezept ${ops[ops.length - 1].op === "add" ? "gemerkt" : "entfernt"}`, content: b64e(JSON.stringify({ info: GT_INFO, items, updated: new Date().toISOString() }, null, 1) + "\n"), ...(r ? { sha: r.sha } : {}) }, DATA_REPO);
+          G.items = items; G.ops = G.ops.slice(ops.length); save(); syncMark(true); return true;
+        } catch (e) { if (e.code === 409 || e.code === 422) continue; throw e; }
+      }
+    } catch (e) { syncMark(false, e); }
+    return false;
+  }
+  /* Rezepte des anderen Haushalts (von dessen Seite) und gemerkte aus dem Chat für den Reiter Rezepte */
+  const partnerIdx = {};
+  async function partnerItems() {
+    if (!gemReady()) return [];
+    const out = [];
+    await Promise.all(partners().filter((p) => /^https?:\/\//.test(p.site || "")).map(async (p) => {
+      try {
+        const list = partnerIdx[p.id] && Date.now() - partnerIdx[p.id].at < 600000 ? partnerIdx[p.id].list : await getJSON(`${p.site}rezepte/rezepte.json`, true);
+        partnerIdx[p.id] = { list, at: Date.now() };
+        for (const m of list || []) out.push({ ...m, part: p.id, from: p.name, tags: [...(m.tags || []), p.name] });
+      } catch (e) { /* Seite noch nicht da */ }
+    }));
+    return out;
+  }
+  const geteiltItems = () => Object.entries(gtView()).map(([id, g]) => ({ slug: id, gt: true, title: g.titel, from: g.von, tags: [...((g.rezept && g.rezept.tags) || []), "Geteilt"], total: g.rezept && g.rezept.time ? g.rezept.time.total : null }));
+  /* Chat-Ansicht */
+  function chatBubble(m) {
+    const own = m.von === HAUS.haus, gt = m.rezept ? !!gtView()[m.id] : false, pending = chatSt().ops.some((o) => o.id === m.id);
+    const t = new Date(m.at), when = isNaN(t) ? "" : hm(m.at);
+    const rec = m.rezept ? `<div class="cb-rec${tone(m.rezept.tags) ? " t-" + tone(m.rezept.tags) : ""}"><span class="cb-k">${own ? "Rezept geschickt" : "Rezept für euch"}</span><b>${esc(m.rezept.t)}</b><span class="chips">${tagChips(m.rezept.tags, 3)}</span>
+      <span class="cb-btns"><a class="btn small" href="#/r/c:${esc(m.id)}">Ansehen</a>${own ? "" : `<button class="btn small${gt ? " on" : " primary"}" data-gtmerk="${esc(m.id)}">${gt ? `${CHECK}Gemerkt` : `${STAR}Merken`}</button>`}</span></div>` : "";
+    return `<li class="cb${own ? " own" : ""}" data-cid="${esc(m.id)}">${own ? "" : `<span class="cb-who">${esc(hausName(m.von))}</span>`}${rec}${m.text ? `<p>${esc(m.text)}</p>` : ""}<small>${when}${pending ? " · wird gesendet …" : ""}</small></li>`;
+  }
+  async function renderChat(view) {
+    const pl = partnerLabel();
+    let h = `<header class="top"><div><div class="eyebrow">Chat</div><h1>${gemReady() && partners().length ? esc(pl) : "Chat mit Freunden"}</h1></div></header>`;
+    if (!gemOn()) { view.innerHTML = h + `<div class="card"><h2>Noch nicht eingerichtet</h2><p class="muted">Für den Chat und die geteilten Rezepte braucht der Kochbuddy ein gemeinsames Repo mit dem befreundeten Haushalt. Wie das geht, steht in der Anleitung „Kochbuddy für einen zweiten Haushalt“.</p></div>`; return; }
+    if (!gemToken() || !HAUS.haus) { view.innerHTML = h + `<div class="card"><h2>Einmal den Gemeinsam-Schlüssel eintragen</h2><p class="muted">Damit dieses Gerät Nachrichten und Rezepte mit euren Freunden austauschen kann.</p><button class="btn primary" data-act="gem-setup">Schlüssel eintragen</button></div>`; return; }
+    const list = chatList();
+    let day = "";
+    h += `<ul class="chat" id="chatlist">${list.length ? list.map((m) => { const d = String(m.at).slice(0, 10), head = d !== day ? `<li class="cd">${d === today() ? "Heute" : d === addDays(today(), -1) ? "Gestern" : esc(noteDate(m.at))}</li>` : ""; day = d; return head + chatBubble(m); }).join("") : `<li class="empty">Noch keine Nachrichten. Schreibt ${esc(pl)} etwas oder schickt euer Lieblingsrezept.</li>`}</ul>`;
+    h += `<div class="chat-in"><textarea rows="2" data-chatin placeholder="Nachricht an ${esc(pl)}">${esc(chatDraft)}</textarea><div class="chat-btns"><button class="btn small" data-act="chat-pick">${SHARE}Rezept schicken</button><button class="btn small primary" data-act="chat-send">Senden</button></div></div>`;
+    const err = chatSt().err;
+    if (err && Date.now() - err.at < 600000) h += `<p class="small muted">Gerade nicht erreichbar: ${esc(err.msg)}</p>`;
+    view.innerHTML = h;
+    chatMarkSeen();
+    const L = $("#chatlist"); if (L && L.lastElementChild) requestAnimationFrame(() => L.lastElementChild.scrollIntoView({ block: "end" }));
+    if (Date.now() - chatLast > 15000) syncChat(true).then((ch) => { if (ch && location.hash.startsWith("#/chat")) rerenderSoft(); });
+  }
+  let chatDraft = "";
+  async function chatSendFromView() {
+    const ta = $("[data-chatin]"), text = (ta && ta.value) || "";
+    if (await chatSend(text)) { chatDraft = ""; rerenderSoft(); }
+  }
+  /* Rezept auswählen und schicken – aus der eigenen Sammlung und dem Kochbuch-Ordner */
+  async function chatPickSheet() {
+    let list = []; try { list = await getJSON("../rezepte/rezepte.json"); } catch (e) { list = []; }
+    const all = [...ogItems().map((m) => ({ ref: `og:${m.slug}`, t: m.title, tags: m.tags })), ...list.map((m) => ({ ref: `a:${m.slug}`, t: m.title, tags: m.tags }))];
+    const row = (x) => `<li><button class="pick-row" data-chatref="${esc(x.ref)}"><b>${esc(x.t)}</b><span class="chips">${tagChips(x.tags, 3)}</span></button></li>`;
+    openSheet(`<h2>Rezept an ${esc(partnerLabel())} schicken</h2><input class="field" type="search" placeholder="Suchen, z. B. Lasagne" data-pickq style="margin:8px 0"><ul class="pick-list" id="picklist">${all.slice(0, 60).map(row).join("")}</ul>`);
+    const inp = $("[data-pickq]");
+    if (inp) inp.addEventListener("input", () => { const q = inp.value.toLowerCase().trim(); $("#picklist").innerHTML = all.filter((x) => !q || x.t.toLowerCase().includes(q) || (x.tags || []).join(" ").toLowerCase().includes(q)).slice(0, 60).map(row).join("") || `<li class="empty">Nichts gefunden.</li>`; });
+  }
+  async function chatShareSheet(ref) {
+    if (!gemReady()) { gemSheet(); return; }
+    if (!partners().length) await syncChat(true);
+    let r; try { r = await getRecipe(ref); } catch (e) { toast("Rezept nicht gefunden"); return; }
+    openSheet(`<h2>An ${esc(partnerLabel())} schicken</h2><div class="cb-rec${tone(r.tags) ? " t-" + tone(r.tags) : ""}" style="margin:10px 0"><span class="cb-k">Rezept</span><b>${esc(r.title)}</b><span class="chips">${tagChips(r.tags, 3)}</span></div>
+      <textarea class="note-in" rows="2" data-sharenote placeholder="Ein paar Worte dazu (optional), z. B. Unser Lieblingsessen im Winter!"></textarea>
+      <button class="btn primary big" style="margin-top:10px" data-chatsend="${esc(ref)}">${SHARE}Schicken</button>
+      <p class="small muted" style="margin:10px 0 0">Das ganze Rezept geht mit – auch eins aus eurem Kochbuch-Ordner. Es erscheint bei ihnen im Chat, sie können es ansehen, kochen und merken.</p>`);
+  }
+  async function chatShareSend(ref) {
+    const n = $("[data-sharenote]"), text = (n && n.value) || "";
+    if (await chatSend(text, ref)) { closeSheet(); toast(`Geschickt an ${partnerLabel()}`); if (location.hash.startsWith("#/chat")) rerenderSoft(); }
+  }
+  /* Zweiter Schlüssel: nur für das gemeinsame Repo der Organisation */
+  function gemSheet(problem) {
+    if (!gemOn()) { toast("Chat ist für diesen Kochbuddy noch nicht eingerichtet"); return; }
+    const org = HAUS.gemeinsam.split("/")[0];
+    openSheet(`<h2>Gemeinsam-Schlüssel eintragen</h2>
+      ${problem ? `<p class="notice" style="margin:8px 0">${esc(problem)}</p>` : ""}
+      <p class="small" style="margin:6px 0">Für den Chat und die geteilten Rezepte mit euren Freunden braucht dieses Gerät einen zweiten GitHub-Schlüssel – nur für das gemeinsame Repo.</p>
+      <ol class="small" style="padding-left:20px;margin:8px 0">
+        <li>Knopf unten antippen und bei GitHub einloggen. Resource owner: <b>${esc(org)}</b> (ist vorausgewählt).</li>
+        <li>Expiration: <b>No expiration</b>.</li>
+        <li>Repository access: <b>Only select repositories</b> → <b>${esc(repoName(HAUS.gemeinsam))}</b>.</li>
+        <li>Permissions → Repository → <b>Contents: Read and write</b>. „Generate token“, kopieren und hier einfügen.</li>
+      </ol>
+      <a class="btn small" href="${tokenUrl(org, "Kochbuddy-Gemeinsam", "Kochbuddy: Chat und geteilte Rezepte")}" target="_blank" rel="noopener">GitHub öffnen</a>
+      <input class="field" style="margin-top:12px" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" data-gemtoken>
+      <button class="btn primary big" style="margin-top:10px" data-act="gem-save">Prüfen und speichern</button>
+      <p class="small muted" style="margin:10px 0 0">Weitere eigene Geräte übernehmen beide Schlüssel über „Weiteres Gerät verbinden“ (QR-Code).</p>`);
+  }
+  async function saveGemToken() {
+    const inp = $("[data-gemtoken]"), t = ((inp && inp.value) || "").trim();
+    if (!validToken(t)) { toast("Das sieht nicht nach einem GitHub-Schlüssel aus (beginnt mit github_pat_)"); return; }
+    const old = gemToken(); setGemToken(t);
+    try { const r = await gh("GET", "", null, HAUS.gemeinsam); if (!r) throw Object.assign(new Error(`Repo nicht gefunden – beim Schlüssel „${repoName(HAUS.gemeinsam)}“ auswählen`), { code: "auth" }); }
+    catch (e) { setGemToken(old); toast(e.code === "offline" ? "Gerade kein Netz – bitte später nochmal" : e.message); return; }
+    chatSt().hausAt = 0; closeSheet(); toast("Gemeinsam-Schlüssel gespeichert");
+    await syncChat(true); rerenderSoft();
+  }
+  /* Woche: Hinweis auf Neues im Chat und ein Eingang zum Chat */
+  function chatWeekCard() {
+    if (!gemOn()) return "";
+    if (!gemToken() || !HAUS.haus) return `<a class="card chat-row" href="#/chat">${CHAT}<span><b>Chat mit Freunden</b><small>Einmal den Gemeinsam-Schlüssel eintragen</small></span>${NEXT}</a>`;
+    const un = chatUnread(), last = chatList().pop(), pl = partnerLabel();
+    if (un.length) {
+      const rec = un.filter((m) => m.rezept), m0 = rec[rec.length - 1] || un[un.length - 1], who = hausName(m0.von);
+      const txt = m0.rezept ? `${esc(who)} ${who.includes("&") || who.includes(" und ") ? "haben" : "hat"} euch ein Rezept geschickt: <b>${esc(m0.rezept.t)}</b>` : `Neue Nachricht von ${esc(who)}: „${esc(excerpt(m0.text, 70))}“`;
+      return `<a class="banner chat-ban" href="#/chat"><p>${m0.rezept ? SHARE : CHAT}<span>${txt}${un.length > 1 ? ` <small>· ${un.length} neu</small>` : ""}</span></p><span class="btn small">Öffnen</span></a>`;
+    }
+    return `<a class="card chat-row" href="#/chat">${CHAT}<span><b>Chat mit ${esc(pl)}</b><small>${last ? esc(last.rezept ? `Rezept: ${last.rezept.t}` : excerpt(last.text, 60)) : "Schreibt euch oder schickt euer Lieblingsrezept"}</small></span>${NEXT}</a>`;
+  }
+
   /* ---------- Alle Rezepte ---------- */
   let filter = { q: "", tag: "Alle", ogB: "", ogTm: false };
   async function renderAll(view) {
     let list;
     try { list = await getJSON("../rezepte/rezepte.json"); } catch (e) { list = embedded ? embedded.files["../rezepte/rezepte.json"] || [] : []; }
     const o = ogLocal(), ogTag = o && o.titel;
-    const all = list.concat(ogItems());
-    const tags = ["Alle", ...(ogTag ? [ogTag] : []), "Fleisch", "Fisch", "Vegetarisch", "Thermomix", "Suppe", "Pasta", "Kartoffel", "One-Pot", "Ofen", "Varoma", "Vorkochen"];
+    const shared = [...geteiltItems(), ...(await partnerItems())];
+    const all = list.concat(ogItems(), shared);
+    const ptags = [...new Set(shared.filter((m) => m.part).map((m) => m.from)), ...(shared.some((m) => m.gt) ? ["Geteilt"] : [])];
+    const tags = ["Alle", ...(ogTag ? [ogTag] : []), ...ptags, "Fleisch", "Fisch", "Vegetarisch", "Thermomix", "Suppe", "Pasta", "Kartoffel", "One-Pot", "Ofen", "Varoma", "Vorkochen"];
     if (!tags.includes(filter.tag)) filter.tag = "Alle";
     let h = `<header class="top"><div><div class="eyebrow">${all.length} Rezepte</div><h1>Alle Rezepte</h1></div></header>${recSwitch("rezepte")}`;
     h += `<label class="searchbox"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input class="search" type="search" aria-label="Rezepte durchsuchen" placeholder="Suchen, z. B. Suppe, Lachs, Gnocchi" value="${esc(filter.q)}" data-search></label>`;
-    h += `<div class="seg" style="margin-top:10px">${tags.map((t) => `<button data-tag="${esc(t)}" aria-pressed="${filter.tag === t}"${t === ogTag ? ' class="og-tag"' : ""}>${esc(t)}</button>`).join("")}</div>`;
+    h += `<div class="seg" style="margin-top:10px">${tags.map((t) => `<button data-tag="${esc(t)}" aria-pressed="${filter.tag === t}"${t === ogTag ? ' class="og-tag"' : ptags.includes(t) ? ' class="share-tag"' : ""}>${esc(t)}</button>`).join("")}</div>`;
     h += `<div id="ogbar"></div><ul class="r-list" id="rlist"></ul>`;
     view.innerHTML = h;
     view._list = all;
@@ -2766,7 +3036,9 @@
     const items = (view._list || []).filter((m) => (filter.tag === "Alle" || (m.tags || []).includes(filter.tag)) &&
       (!ogMode || ((!filter.ogB || m.bereich === filter.ogB) && (!filter.ogTm || (m.tags || []).includes("Thermomix")))) &&
       (!q || m.title.toLowerCase().includes(q) || (m.tags || []).join(" ").toLowerCase().includes(q) || (m.og && String(m.nr) === q)));
-    $("#rlist", view).innerHTML = items.map((m) => m.og
+    $("#rlist", view).innerHTML = items.map((m) => m.part || m.gt
+      ? `<li class="${tone(m.tags) ? "t-" + tone(m.tags) : ""} shared-row"><a href="#/r/${m.gt ? `c:${esc(m.slug)}` : `p:${esc(m.part)}:${esc(m.slug)}`}"><span class="xt"><b>${esc(m.title)}</b><span class="chips">${miniRating(m.gt ? `geteilt-${m.slug}` : `p-${m.part}-${m.slug}`)}<span class="chip share">${m.gt ? `Gemerkt · von ${esc(m.from)}` : `von ${esc(m.from)}`}</span>${tagChips((m.tags || []).filter((t) => t !== m.from && t !== "Geteilt"), 2)}</span></span>${m.total ? `<span class="small muted">${m.total} Min.</span>` : ""}</a></li>`
+      : m.og
       ? `<li class="og-row${tone(m.tags) ? " t-" + tone(m.tags) : ""}"><a href="#/r/og:${esc(m.slug)}">${ogNr(m)}<span class="xt"><b>${esc(m.title)}</b><span class="chips">${miniRating(m.slug)}${ogMode ? `<span class="chip plain">${esc(ogBereich(m.bereich).label)}</span>` : `<span class="chip og">${esc(og.titel)}</span>`}${(m.tags || []).includes("Thermomix") ? '<span class="chip">Thermomix</span>' : ""}${ogLast(m.slug)}</span></span></a></li>`
       : `<li class="${tone(m.tags) ? "t-" + tone(m.tags) : ""}"><a href="#/r/a:${esc(m.slug)}"${fotoOf(m.slug) ? ' class="has-ph"' : ""}>${fotoThumb(m.slug)}<span class="xt"><b>${esc(m.title)}</b><span class="chips">${miniRating(m.slug)}${m.current ? '<span class="chip pump">diese Woche</span>' : ""}${tagChips(m.tags, 3)}<span class="chip plain">${m.total} Min.</span>${lastChip(m.slug)}</span></span></a></li>`).join("") ||
       `<li class="empty">Nichts gefunden.</li>`;
@@ -2782,7 +3054,7 @@
      keine Namen, keine Preise; nicht unter b/, das räumt bring.py auf) und löscht sie nach „Erledigt“ wieder. */
   const EK_PATH = "/contents/einkauf/liste.json";
   const EK_INFO = "Einkaufsliste aus dem Kochbuddy (Strichcode-Scanner, Kamera oder von Hand). items: id → {n: Bring-Kachel wie in der App, key: Name für den Bring-Import, d: Details wie Marke und Größe, c: Anzahl, ean: Strichcode, at}. katalog: Strichcode → {key, n, d, ok: vom Menschen bestätigt, at} – gilt auf allen Geräten. Die Datei gehört der App: nicht von Hand ändern.";
-  const SITE_URL = "https://padderico.github.io/Rezeptesammlung/";
+  let SITE_URL = HAUS.site;
   const BARCODE = '<svg class="ico" viewBox="0 0 24 24"><path d="M3.5 8V5.5a2 2 0 0 1 2-2H8M16 3.5h2.5a2 2 0 0 1 2 2V8M20.5 16v2.5a2 2 0 0 1-2 2H16M8 20.5H5.5a2 2 0 0 1-2-2V16"/><path d="M7.5 8v8M10.5 8v8M13 8v8M16.5 8v8"/></svg>';
   const CAMERA = '<svg class="ico" viewBox="0 0 24 24"><path d="M4 8.5h3l1.8-2.5h6.4L17 8.5h3v10.5H4z"/><circle cx="12" cy="13.5" r="3.4"/></svg>';
   const FAM = new RegExp("\\b(" + ["An" + "ton", "An" + "ja", "Pad" + "de"].join("|") + ")\\b", "gi");
@@ -3988,7 +4260,7 @@ ${JSON.stringify(ld, null, 1).replace(/<\//g, "<\\/")}
   /* ---------- iPhone: Widget & Siri (Scriptable) ---------- */
   const IP_LOADER = `// Kochbuddy – was gibt's heute? Widget und Siri.
 // Holt sich den aktuellen Kochbuddy-Code selbst. Diesen Text nicht ändern.
-const QUELLE = "https://padderico.github.io/Rezeptesammlung/app/iphone/heute.js";
+const QUELLE = "${SITE_URL}app/iphone/heute.js";
 const fm = FileManager.local();
 const datei = fm.joinPath(fm.libraryDirectory(), "kochbuddy-heute.js");
 let code = "";
@@ -4260,7 +4532,7 @@ await new Function("return (async () => {\\n" + code + "\\n})()")();
     unlockAudio();
     const tab = e.target.closest("#nav a");
     if (tab) { e.preventDefault(); tabTo(tab.getAttribute("href")); return; }
-    let el = e.target.closest("[data-act],[data-start],[data-timer-open],[data-ing],[data-prep],[data-rem],[data-cl],[data-clfold],[data-tl],[data-go],[data-jump],[data-expand],[data-jumpday],[data-week],[data-portion],[data-tag],[data-alarm],[data-tadd],[data-tact],[data-quick],[data-prepweek],[data-pbstart],[data-pbfinish],[data-pbreset],[data-pbmove],[data-pbskip],[data-swapopen],[data-swapto],[data-unswap],[data-bringopen],[data-bringmail],[data-bringdone],[data-swipe],[data-rerate],[data-star],[data-kid],[data-starskip],[data-notesave],[data-noteedit],[data-notedel],[data-ekedit],[data-ekinc],[data-ekopen],[data-freeze],[data-vprint],[data-vtake],[data-vopen],[data-density],[data-kmedit],[data-kminc],[data-kmcart],[data-ogb],[data-ogtm],[data-ogpic]");
+    let el = e.target.closest("[data-act],[data-start],[data-timer-open],[data-ing],[data-prep],[data-rem],[data-cl],[data-clfold],[data-tl],[data-go],[data-jump],[data-expand],[data-jumpday],[data-week],[data-portion],[data-tag],[data-alarm],[data-tadd],[data-tact],[data-quick],[data-gtmerk],[data-chatref],[data-chatsend],[data-chatshare],[data-prepweek],[data-pbstart],[data-pbfinish],[data-pbreset],[data-pbmove],[data-pbskip],[data-swapopen],[data-swapto],[data-unswap],[data-bringopen],[data-bringmail],[data-bringdone],[data-swipe],[data-rerate],[data-star],[data-kid],[data-starskip],[data-notesave],[data-noteedit],[data-notedel],[data-ekedit],[data-ekinc],[data-ekopen],[data-freeze],[data-vprint],[data-vtake],[data-vopen],[data-density],[data-kmedit],[data-kminc],[data-kmcart],[data-ogb],[data-ogtm],[data-ogpic]");
     if (el && !el.closest("#view, #dock, #sheet, #alarm, #upd, #newsbar")) el = null; // nie den Seitenrahmen als Knopf werten
     if (!el) { if (e.target.id === "sheet") { if ($("#sheet").dataset.tour) endTour(); else if ($("#sheet").dataset.review) toast("Erst noch die Sterne vergeben – oder „Gab's nicht“ antippen"); else if ($("#sheet").dataset.news) newsEnd(false); else if (reviewList) drawReview(); else closeSheet(); } return; }
     const d = el.dataset, view = $("#view");
@@ -4284,6 +4556,10 @@ await new Function("return (async () => {\\n" + code + "\\n})()")();
       if (location.hash.startsWith("#/vorkochen") && $("#view .tl.cust")) rerenderSoft(); // „Jetzt dran“ springt weiter
       return;
     }
+    if (d.gtmerk) { gtToggle(d.gtmerk); return; }
+    if (d.chatref) { closeSheet(); chatShareSheet(d.chatref); return; }
+    if (d.chatsend) { chatShareSend(d.chatsend); return; }
+    if (d.chatshare) { chatShareSheet(d.chatshare); return; }
     if (d.prepweek) { prepSel = d.prepweek === prepActiveId() ? null : d.prepweek; prepEditOpen = false; rerenderSoft(); window.scrollTo(0, 0); return; }
     if (d.pbstart != null) { prepStart(d.pbstart); return; }
     if (d.pbfinish != null) { prepFinish(d.pbfinish); return; }
@@ -4461,6 +4737,10 @@ await new Function("return (async () => {\\n" + code + "\\n})()")();
       case "news-done": newsEnd(true); break;
       case "news-end": newsEnd(false); break;
       case "msg-send": e.preventDefault(); sendMsg(); break;
+      case "chat-send": e.preventDefault(); chatSendFromView(); break;
+      case "chat-pick": chatPickSheet(); break;
+      case "gem-setup": e.preventDefault(); gemSheet(); break;
+      case "gem-save": saveGemToken(); break;
       case "msg-all": e.preventDefault(); msgAllSheet(); break;
       case "msg-show": e.preventDefault(); { const c = $("#msg-card"); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); msgMarkSeen(); const b = $(".msg-ban"); if (b) b.remove(); } break;
       case "news-open": e.preventDefault(); { const l = await loadNews(); if (l[0]) showNews(0, l[0]); } break;
@@ -4479,7 +4759,7 @@ await new Function("return (async () => {\\n" + code + "\\n})()")();
     if (el.dataset.eat) { S.eat[el.dataset.eat] = el.value; save(); getRecipe(el.dataset.eat).then((r) => ($("#plan-out").innerHTML = planText(r, el.value))); }
     if (el.dataset.act === "block-beep") { const B = (S.block[prepWid()] = S.block[prepWid()] || {}); B.beep = el.checked; save(); unlockAudio(); askNotify(); blockTimers(el.checked); }
   });
-  document.addEventListener("input", (e) => { if (e.target.dataset.search != null) { filter.q = e.target.value; drawList($("#view")); } if (e.target.dataset.notein) noteDraft[e.target.dataset.notein] = e.target.value; if (e.target.dataset.msgin != null) msgDraft = e.target.value; });
+  document.addEventListener("input", (e) => { if (e.target.dataset.search != null) { filter.q = e.target.value; drawList($("#view")); } if (e.target.dataset.notein) noteDraft[e.target.dataset.notein] = e.target.value; if (e.target.dataset.msgin != null) msgDraft = e.target.value; if (e.target.dataset.chatin != null) chatDraft = e.target.value; });
 
   /* ---------- Einstellungen anwenden, Installation ---------- */
   function applySettings() {
@@ -4543,6 +4823,8 @@ await new Function("return (async () => {\\n" + code + "\\n})()")();
       if (v) syncStars(true).then((ch) => { if (ch && $("#sheet").dataset.review) { reviewList = null; maybeReview(); } });
       if (v) syncNotes(true);
       if (v) syncMsgs(true).then((ch) => { if (ch) softIfIdle(); });
+      if (v) syncChat(true).then((ch) => { if (ch) { updateNavDot(); softIfIdle(); } });
+      if (v) syncGeteilt();
       if (v) syncEinkauf(true).then((ch) => { if (ch) ekRefresh(); });
       if (v) syncKammer(true).then((ch) => { if (ch) kmRefresh(); });
       if (v) syncVorrat(true).then((ch) => { if (ch) vrRefresh(); });
@@ -4570,6 +4852,12 @@ await new Function("return (async () => {\\n" + code + "\\n})()")();
   }
   codeVersion().then((v) => { codeTag = v; online(v); });
   setInterval(() => { if (document.visibilityState === "visible") checkUpdates(); }, 10 * 60000);
+  setInterval(() => {
+    if (document.visibilityState !== "visible" || !gemReady()) return;
+    const onChat = location.hash.startsWith("#/chat");
+    if (!onChat && Date.now() - chatLast < 60000) return;
+    syncChat(true).then((ch) => { if (ch) { updateNavDot(); if (onChat || curHash() === "#/") softIfIdle(); } });
+  }, 20000);
   for (const t of S.timers) if (t.state === "run" && Date.now() >= t.end) { t.state = "done"; t.firedAt = Date.now(); }
   save();
   const ablageP = loadAblage();

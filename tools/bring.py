@@ -19,7 +19,11 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CFG = json.loads((ROOT / "tools" / "bring_namen.json").read_text(encoding="utf-8"))
-SITE = "https://padderico.github.io/Rezeptesammlung/"
+# Adresse der Seite aus app/daten/haushalt.json (so laufen die Werkzeuge auch beim zweiten Haushalt)
+try:
+    SITE = json.loads((ROOT / "app/daten/haushalt.json").read_text(encoding="utf-8"))["site"]
+except Exception:  # noqa: BLE001
+    SITE = "https://padderico.github.io/Rezeptesammlung/"
 UNITS = set(CFG["einheiten_bring"])
 SKIP = [s.lower() for s in CFG["nicht_einkaufen"]]
 NOBUY = set(s.lower() for s in CFG.get("nie_einkaufen", []))  # z. B. Wasser: nie in Bring, aber auch kein „Vorrat“

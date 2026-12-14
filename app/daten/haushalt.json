@@ -1,0 +1,8 @@
+{
+ "info": "Einstellungen dieses Kochbuddys (keine Namen): repo = öffentliches Repo mit GitHub Pages, daten = privates Repo mit Sternen, Notizen, Nachrichten usw., site = Adresse der Seite, gemeinsam = privates Repo der gemeinsamen GitHub-Organisation für Chat und geteilte Rezepte (leer = aus), haus = Kennung dieses Haushalts in gemeinsam/haushalte.json.",
+ "repo": "Padderico/Rezeptesammlung",
+ "daten": "Padderico/Einkaufsbuddy-Daten",
+ "site": "https://padderico.github.io/Rezeptesammlung/",
+ "gemeinsam": "",
+ "haus": "h1"
+}

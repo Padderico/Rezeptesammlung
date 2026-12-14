@@ -33,6 +33,7 @@ jobs:
       - name: Daten, Datenschutz und App prüfen
         env:
           CHECK_PHOTO_URLS: "1"
+          KOCHBUDDY_NAMEN: ${{ secrets.KOCHBUDDY_NAMEN }}
         run: python tools/smoke_test.py .
 
   veroeffentlichen:

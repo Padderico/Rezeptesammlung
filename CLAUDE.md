@@ -11,3 +11,6 @@
   keine Preise. Persönliche Daten (Sterne, Notizen, Wischer, Tausche, Verlauf, Prospekte, Fehlerprotokoll) liegen im
   privaten Repo Einkaufsbuddy-Daten; die App greift mit dem Schlüssel des Geräts darauf zu.
 - **Updates:** Ändern sich App-Dateien, in `app/sw.js` die `VERSION` hochzählen.
+- **Zweiter Haushalt:** Repos und Seite stehen in `app/daten/haushalt.json`, nie fest im Code. Andere Haushalte
+  bekommen den App-Code mit `tools/neuer_haushalt.py` (erstes Einrichten bzw. `--update`); ihre Buddy-Vorlagen liegen
+  in `tools/vorlage_daten/` (ohne Namen). Chat und geteilte Rezepte laufen über das gemeinsame Repo (`gemeinsam`).

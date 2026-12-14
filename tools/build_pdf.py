@@ -104,7 +104,7 @@ def build_html(plan):
     <div>{'<h4>Vorbereiten &amp; Schnippeln</h4><ul>' + prep + '</ul>' if prep else ''}<h4>Zubereitung</h4><ol class="steps">{steps}</ol></div>
   </div>
   <div class="boxes">
-    {f'<div class="box kid"><h4>Fürs Kind</h4><p>{e(r["anton"])}</p></div>' if r.get('anton') else ''}
+    {f'<div class="box kid"><h4>Fürs Kind</h4><p>{e(r.get("kind") or r["anton"])}</p></div>' if r.get('kind') or r.get('anton') else ''}
     {f'<div class="box"><h4>Aufbewahren &amp; Varianten</h4><p>{e(r["store"])}</p></div>' if r.get('store') else ''}
   </div>
 </section>"""

@@ -19,7 +19,11 @@ import bring  # noqa: E402  (einheitliche Bring-Namen, tools/bring_namen.json)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "rezepte"
-SITE = "https://padderico.github.io/Rezeptesammlung/"
+# Adresse der Seite aus app/daten/haushalt.json (so laufen die Werkzeuge auch beim zweiten Haushalt)
+try:
+    SITE = json.loads((ROOT / "app/daten/haushalt.json").read_text(encoding="utf-8"))["site"]
+except Exception:  # noqa: BLE001
+    SITE = "https://padderico.github.io/Rezeptesammlung/"
 DEV = {"tm": "Thermomix TM31", "ofen": "Ofen", "hlf": "Heißluftfritteuse", "herd": "Herd"}
 
 
@@ -113,7 +117,7 @@ def page(rid, r, week_label):
     st = "".join(
         f'<li>{e(anonym(s["t"]))}' + (f'<br><span class="set"><b>{e(DEV.get(s["dev"], s["dev"]))}</b> {e(s["set"])}</span>' if s.get("dev") else "") + "</li>"
         for s in r["steps"])
-    kid = f'<section class="box"><h2>Fürs Kleinkind</h2><p>{e(anonym(r["anton"]))}</p></section>' if r.get("anton") else ""
+    kid = f'<section class="box"><h2>Fürs Kleinkind</h2><p>{e(anonym(r.get("kind") or r["anton"]))}</p></section>' if r.get("kind") or r.get("anton") else ""
     store = f'<section class="box"><h2>Aufbewahren &amp; Varianten</h2><p>{e(anonym(r["store"]))}</p></section>' if r.get("store") else ""
     ld_json = json.dumps(ld, ensure_ascii=False, indent=1).replace("</", "<\\/")
     return slug, f"""<!DOCTYPE html>
@@ -320,7 +324,7 @@ def app_recipe(rid, r, weeks=None):
         "ingredients": [_pick(i, ("a", "a2", "u", "n", "b")) for i in r.get("ingredients", [])],
         "prep": r.get("prep", []),
         "steps": [_pick(s, ("t", "dev", "set")) for s in r.get("steps", [])],
-        "kid": r.get("anton", ""), "store": r.get("store", ""),
+        "kid": r.get("kind") or r.get("anton", ""), "store": r.get("store", ""),
         "page": SITE + "rezepte/" + slug + ".html", "bring": bring.deeplink(short, r.get("base", 3)),
     }
     if isinstance(r.get("einfrieren"), dict) and r["einfrieren"].get("name"):

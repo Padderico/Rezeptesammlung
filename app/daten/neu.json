@@ -2,6 +2,14 @@
  "info": "Was ist neu im Kochbuddy. Die App zeigt den neuesten Eintrag einmal als kurze Tour (mit „Zeigen“ springt sie an die Stelle). Bei jeder Änderung an der App einen Eintrag ergänzen, neueste zuerst. {kind} = Name des Kindes auf dem Gerät. ziel = Ansicht (#/…, @rezept = Hauptgericht von heute), zeige = Stelle in der Ansicht. Keine Namen der Familie.",
  "items": [
   {
+   "id": "2026-12-14",
+   "datum": "14.12.2026",
+   "titel": "Neu im Kochbuddy",
+   "schritte": [
+    { "ico": "bell", "t": "Erzähl dem Buddy, was ihr mögt", "x": "Unter „Nachricht an den Buddy“ kannst du jetzt auch eure Lieblingsgerichte hinterlassen, worauf ihr gerade Lust habt oder ob es regional und saisonal sein soll. Der Buddy merkt sich das für die nächsten Pläne und für Entdecken.", "ziel": "#/", "zeige": "#msg-card" }
+   ]
+  },
+  {
    "id": "2026-12-12",
    "datum": "12.12.2026",
    "titel": "Neu im Kochbuddy",

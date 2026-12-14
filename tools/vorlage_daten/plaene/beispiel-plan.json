@@ -1,0 +1,654 @@
+{
+ "week": {
+  "kw": 1,
+  "year": 2027,
+  "label": "4.–8. Januar 2027",
+  "start": "2027-01-04"
+ },
+ "title": "Speiseplan",
+ "notice": "",
+ "summary": "Fünf Abendessen, eins davon am Sonntag vorgekocht.",
+ "infos": [],
+ "days": [
+  {
+   "id": "mo",
+   "short": "Mo",
+   "name": "Montag",
+   "date": "4.1.",
+   "iso": "2027-01-04",
+   "place": "zu Hause",
+   "main": "Abend",
+   "reminders": [
+    "Abends: Suppe vom Sonntag aufwärmen"
+   ],
+   "meals": [
+    {
+     "slot": "Abend",
+     "kind": "Hauptgericht",
+     "recipe": "suppe",
+     "mode": "aufwaermen",
+     "note": "Vom Sonntag – nur aufwärmen."
+    }
+   ]
+  },
+  {
+   "id": "di",
+   "short": "Di",
+   "name": "Dienstag",
+   "date": "5.1.",
+   "iso": "2027-01-05",
+   "place": "zu Hause",
+   "main": "Abend",
+   "reminders": [
+    "Abends: frisch kochen"
+   ],
+   "meals": [
+    {
+     "slot": "Abend",
+     "kind": "Hauptgericht",
+     "recipe": "pasta",
+     "mode": "kochen",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "mi",
+   "short": "Mi",
+   "name": "Mittwoch",
+   "date": "6.1.",
+   "iso": "2027-01-06",
+   "place": "zu Hause",
+   "main": "Abend",
+   "reminders": [
+    "Abends: frisch kochen"
+   ],
+   "meals": [
+    {
+     "slot": "Abend",
+     "kind": "Hauptgericht",
+     "recipe": "curry",
+     "mode": "kochen",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "do",
+   "short": "Do",
+   "name": "Donnerstag",
+   "date": "7.1.",
+   "iso": "2027-01-07",
+   "place": "zu Hause",
+   "main": "Abend",
+   "reminders": [
+    "Abends: frisch kochen"
+   ],
+   "meals": [
+    {
+     "slot": "Abend",
+     "kind": "Hauptgericht",
+     "recipe": "suppe",
+     "mode": "kochen",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "fr",
+   "short": "Fr",
+   "name": "Freitag",
+   "date": "8.1.",
+   "iso": "2027-01-08",
+   "place": "zu Hause",
+   "main": "Abend",
+   "reminders": [
+    "Abends: frisch kochen"
+   ],
+   "meals": [
+    {
+     "slot": "Abend",
+     "kind": "Hauptgericht",
+     "recipe": "pasta",
+     "mode": "kochen",
+     "note": ""
+    }
+   ]
+  }
+ ],
+ "prep": {
+  "title": "Vorkoch-Block",
+  "short": "So",
+  "when": "Sonntag, 3.1. · ca. 1 Std., davon 30 Min. aktiv",
+  "intro": "Am Sonntag kochst du die Suppe für Montag und Donnerstag vor.",
+  "timeline": [
+   {
+    "t": "0:00",
+    "text": "Gemüse für die Suppe zerkleinern und andünsten (Suppe, Schritte 1–2)."
+   },
+   {
+    "t": "0:15",
+    "text": "Suppe garen (Suppe, Schritte 3–5)."
+   },
+   {
+    "t": "0:45",
+    "text": "Abkühlen lassen und portionieren."
+   }
+  ],
+  "recipes": [
+   "suppe"
+  ],
+  "recipeNote": "Suppe für Montag: Kühlschrank 3 Tage. Für Donnerstag einfrieren.",
+  "storage": [
+   {
+    "what": "Suppe, 2 Portionen",
+    "where": "Kühlschrank",
+    "until": "Montagabend"
+   },
+   {
+    "what": "Suppe, 2 Portionen",
+    "where": "Gefrierschrank",
+    "until": "Mittwochabend in den Kühlschrank"
+   }
+  ]
+ },
+ "checklist": {
+  "title": "Abend-Checkliste",
+  "intro": "Jeden Abend kurz abhaken, was morgen gebraucht wird.",
+  "evenings": [
+   {
+    "day": "Sonntagabend",
+    "for": "für Montag 4.1.",
+    "items": [
+     "Suppe steht im Kühlschrank"
+    ]
+   },
+   {
+    "day": "Montagabend",
+    "for": "für Dienstag 5.1.",
+    "items": [
+     "Paprika bereitlegen"
+    ]
+   },
+   {
+    "day": "Dienstagabend",
+    "for": "für Mittwoch 6.1.",
+    "items": [
+     "Hähnchen aus dem Gefrierschrank in den Kühlschrank"
+    ]
+   },
+   {
+    "day": "Mittwochabend",
+    "for": "für Donnerstag 7.1.",
+    "items": [
+     "Suppe aus dem Gefrierschrank in den Kühlschrank"
+    ]
+   },
+   {
+    "day": "Donnerstagabend",
+    "for": "für Freitag 8.1.",
+    "items": []
+   },
+   {
+    "day": "Freitagabend",
+    "for": "für Samstag 9.1.",
+    "items": []
+   },
+   {
+    "day": "Samstagabend",
+    "for": "für Sonntag 10.1.",
+    "items": []
+   }
+  ]
+ },
+ "recipes": {
+  "suppe": {
+   "title": "Tomaten-Linsen-Suppe mit Karotten",
+   "tags": [
+    "Vegetarisch",
+    "Suppe",
+    "Thermomix",
+    "One-Pot",
+    "Eisen",
+    "Vorkochen",
+    "Einfrieren"
+   ],
+   "time": {
+    "total": 40,
+    "active": 10
+   },
+   "base": 4,
+   "servingsNote": "4 Portionen für zwei Mittagessen zu zweit: Montag und Mittwoch für dich und das Kind (das Kind zählt als volle Portion). Gekocht wird am Sonntag, die Hälfte frierst du für Mittwoch ein. Der Mixtopf bleibt mit gut 1,7 kg unter 2 l.",
+   "ingredients": [
+    {
+     "a": 1,
+     "n": "Zwiebel"
+    },
+    {
+     "a": 1,
+     "n": "Knoblauchzehe"
+    },
+    {
+     "a": 200,
+     "u": "g",
+     "n": "Karotten"
+    },
+    {
+     "a": 20,
+     "u": "g",
+     "n": "Olivenöl"
+    },
+    {
+     "a": 150,
+     "u": "g",
+     "n": "rote Linsen"
+    },
+    {
+     "a": 400,
+     "u": "g",
+     "n": "Polpa (Mutti, feinstes Tomatenfruchtfleisch)"
+    },
+    {
+     "a": 800,
+     "u": "g",
+     "n": "Wasser"
+    },
+    {
+     "a": 2,
+     "u": "TL",
+     "n": "Gemüsebrühe, salzarm"
+    },
+    {
+     "a": 0.5,
+     "u": "TL",
+     "n": "Paprikapulver edelsüß"
+    },
+    {
+     "n": "Salz"
+    },
+    {
+     "n": "Pfeffer"
+    },
+    {
+     "a": 400,
+     "u": "g",
+     "n": "Brot, z. B. Bauernbrot"
+    }
+   ],
+   "prep": [
+    "Zwiebel und Knoblauch schälen, Zwiebel halbieren. Karotten schälen und in 3-cm-Stücke schneiden.",
+    "Rote Linsen in einem Sieb kurz abspülen, einweichen ist nicht nötig."
+   ],
+   "steps": [
+    {
+     "t": "Sonntag: Zwiebel, Knoblauch und Karotten in den Mixtopf geben, zerkleinern und nach unten schieben.",
+     "dev": "tm",
+     "set": "5 Sek. · Stufe 5"
+    },
+    {
+     "t": "Olivenöl zugeben und dünsten.",
+     "dev": "tm",
+     "set": "3 Min. · Varoma · Stufe 1"
+    },
+    {
+     "t": "Linsen, Polpa, Wasser, Gemüsebrühe und Paprikapulver zugeben und garen, bis die Linsen zerfallen.",
+     "dev": "tm",
+     "set": "22 Min. · 100 °C · Linkslauf · Stufe 1"
+    },
+    {
+     "t": "Probe: Die Linsen müssen ganz weich sein, sonst 3 Min. · 100 °C · Linkslauf · Stufe 1 weiter. 3 Min. abkühlen lassen, Messbecher einsetzen und fein pürieren.",
+     "dev": "tm",
+     "set": "30 Sek. · Stufe 4–8 langsam steigern"
+    },
+    {
+     "t": "Portion fürs Kind abnehmen, den Rest mit Salz und Pfeffer abschmecken. Höchstens 2 Std. abkühlen lassen: 2 Portionen in eine Dose für Montag in den Kühlschrank, 2 Portionen einfrieren (Mittwoch)."
+    },
+    {
+     "t": "Zum Essen: Suppe im Topf unter Rühren richtig heiß werden lassen, bei Bedarf einen Schuss Wasser dazu. Mit Brot servieren.",
+     "dev": "herd",
+     "set": "mittlere Hitze · 8–10 Min."
+    }
+   ],
+   "store": "Aus eurer Sammlung (KW 46), in eigenen Worten für den TM31 geschrieben. Vorlage: Rezeptwelt, TM31, Rote Linsensuppe (vegan) von JennyR, https://www.rezeptwelt.de/suppen-rezepte/rote-linsensuppe-vegan/bs9qs9nf-3d0a1-736582-4a364-xd87y7m1 – Ablauf daraus: Gemüse 3 Min. · Varoma · Stufe 1 dünsten, dann Tomaten, Linsen, Brühe und Wasser 22 Min. · 100 °C · Linkslauf · Stufe 1. Angepasst: ohne Curry, Kurkuma und Kokosmilch, Mutti-Polpa. 3 Tage im Kühlschrank, eingefroren 3 Monate. Geprüft und freigegeben am 10.12.2026: Garzeit wie in der Vorlage auf 22 Min. verlängert, mit Probe; 100 g mehr Wasser für 4 Portionen, Mixtopf mit gut 1,7 kg unter 2 l, vor dem Pürieren kurz abkühlen. Die Seite war aus dieser Umgebung nicht abrufbar, Zeiten stammen aus der Suchauswertung.",
+   "einfrieren": {
+    "name": "Tomaten-Linsen-Suppe",
+    "monate": 3
+   },
+   "kind": "Rote Linsen werden ganz weich und sind gut verträglich. Seine Portion vor Salz und Pfeffer abnehmen, Brot in Streifen zum Dippen. Linsen bringen Eisen, die Tomaten Vitamin C dazu."
+  },
+  "curry": {
+   "title": "Mildes Hähnchen-Kokos-Curry mit Blumenkohl und Reis",
+   "tags": [
+    "Fleisch",
+    "Thermomix",
+    "Varoma",
+    "Asiatisch",
+    "Vorkochen",
+    "Einfrieren"
+   ],
+   "time": {
+    "total": 45,
+    "active": 15
+   },
+   "base": 3,
+   "servingsNote": "3 Portionen = 2 Erwachsene + das Kind. Gekocht wird am Samstag, 12.12., und eingefroren; am Mittwoch nach dem Bürotag kochst du nur noch den Reis und machst das Curry heiß. Das Curry kocht im Mixtopf, der Blumenkohl gart darüber im Varoma.",
+   "ingredients": [
+    {
+     "a": 350,
+     "u": "g",
+     "n": "Hähnchenbrust (Metzger)"
+    },
+    {
+     "a": 1,
+     "n": "Zwiebel"
+    },
+    {
+     "a": 1,
+     "n": "Knoblauchzehe"
+    },
+    {
+     "a": 1,
+     "u": "cm",
+     "n": "Ingwer"
+    },
+    {
+     "a": 15,
+     "u": "g",
+     "n": "Rapsöl"
+    },
+    {
+     "a": 1,
+     "u": "TL",
+     "n": "Currypulver, mild"
+    },
+    {
+     "a": 200,
+     "u": "g",
+     "n": "Karotten"
+    },
+    {
+     "a": 400,
+     "u": "ml",
+     "n": "Kokosmilch"
+    },
+    {
+     "a": 150,
+     "u": "g",
+     "n": "Wasser"
+    },
+    {
+     "a": 1,
+     "u": "TL",
+     "n": "Gemüsebrühe, salzarm"
+    },
+    {
+     "a": 300,
+     "u": "g",
+     "n": "Blumenkohl (TK)"
+    },
+    {
+     "a": 1,
+     "u": "TL",
+     "n": "Speisestärke"
+    },
+    {
+     "a": 200,
+     "u": "g",
+     "n": "Basmatireis"
+    },
+    {
+     "a": 1,
+     "n": "Limette"
+    }
+   ],
+   "prep": [
+    "Hähnchenbrust am Freitag, 11.12., beim Metzger holen und bis Samstag im Kühlschrank lassen, am Samstag verarbeiten.",
+    "Samstag: Hähnchen in 2-cm-Würfel schneiden, Brett und Messer danach heiß abwaschen. Karotten in dünne Scheiben schneiden. Zwiebel, Knoblauch und Ingwer schälen.",
+    "Die Limette erst am Mittwoch auspressen."
+   ],
+   "steps": [
+    {
+     "t": "Samstag: Zwiebel, Knoblauch und Ingwer in den Mixtopf geben, zerkleinern und nach unten schieben.",
+     "dev": "tm",
+     "set": "5 Sek. · Stufe 5"
+    },
+    {
+     "t": "Rapsöl und Currypulver zugeben und dünsten.",
+     "dev": "tm",
+     "set": "3 Min. · Varoma · Stufe 1"
+    },
+    {
+     "t": "Hähnchen, Karotten, Kokosmilch, Wasser und Gemüsebrühe zugeben. Den gefrorenen Blumenkohl in den Varoma-Behälter legen, Varoma aufsetzen und garen. Mit Kokosmilch und Wasser sind gut 550 g Flüssigkeit im Mixtopf.",
+     "dev": "tm",
+     "set": "18 Min. · 100 °C · Linkslauf · Sanftrührstufe"
+    },
+    {
+     "t": "Probe: Ein dickes Hähnchenstück aufschneiden, es muss innen ganz weiß sein, und der Blumenkohl muss weich sein. Sonst 3 Min. · 100 °C · Linkslauf · Sanftrührstufe weiter."
+    },
+    {
+     "t": "Speisestärke in 2 EL kaltem Wasser verrühren, mit dem Blumenkohl in den Mixtopf geben und binden.",
+     "dev": "tm",
+     "set": "2 Min. · 100 °C · Linkslauf · Sanftrührstufe"
+    },
+    {
+     "t": "Portion fürs Kind abnehmen und in eine kleine Dose füllen, den Rest in eine zweite Dose. Höchstens 2 Std. abkühlen lassen, beide Dosen beschriften und einfrieren."
+    },
+    {
+     "t": "Dienstagabend: Beide Dosen aus dem Gefrierschrank auf einem Teller abgedeckt in den Kühlschrank legen."
+    },
+    {
+     "t": "Mittwoch: Den Basmatireis im Topf nach Packungsangabe garen.",
+     "dev": "herd",
+     "set": "kleine Hitze · 12–15 Min."
+    },
+    {
+     "t": "Gleichzeitig den Inhalt beider Dosen in einem zweiten Topf unter Rühren aufwärmen, bei Bedarf einen Schuss Wasser zugeben, bis es überall sprudelnd kocht.",
+     "dev": "herd",
+     "set": "mittlere Hitze · 8–10 Min."
+    },
+    {
+     "t": "Probe: Ein dickes Hähnchenstück aufschneiden, es muss innen richtig heiß sein, sonst 2–3 Min. weiter. Die Kinderportion etwas abkühlen lassen, den Rest mit Limettensaft abschmecken und mit Reis servieren."
+    }
+   ],
+   "store": "Aus eurer Sammlung (Hähnchen-Gemüse-Curry, KW 47 und 50), diesmal mit Blumenkohl statt Brokkoli, weil es am Donnerstag schon Brokkoli gibt. Vorlage: Rezeptwelt, TM31, Kokos-Hähnchen mit Gemüse und Reis, https://www.rezeptwelt.de/hauptgerichte-mit-fleisch-rezepte/kokos-haehnchen-mit-gemuese-und-reis/cjwf5b0j-6d52d-390286-cfcd2-191902l3 – laut Seite bewusst mild, weil ein Kleinkind mitisst; Schärfe nur nach Geschmack für die Großen. Angepasst: Reis im Topf, Gemüse im Varoma. Gekocht am Samstag und ohne Reis eingefroren: hält eingefroren 3 Monate, aufgetaut 1 Tag im Kühlschrank; Reis immer frisch kochen. Geprüft und freigegeben am 10.12.2026: Hähnchen 18 Min. · 100 °C in der Soße mit Schnittprobe, Blumenkohl gleichzeitig im Varoma über gut 550 g Flüssigkeit, Reis im Topf nach Packung; Mixtopf mit gut 1,2 kg unter 2 l. Die Seite war aus dieser Umgebung nicht abrufbar, die Angaben stammen aus der Suchauswertung. Geprüft und freigegeben am 10.12.2026 (Vorkochen am Wochenende): Garen unverändert (Hähnchen 18 Min. · 100 °C mit Schnittprobe, Blumenkohl im Varoma über gut 550 g Flüssigkeit, binden 2 Min.), Hähnchen einen Tag nach dem Kauf verarbeitet, innerhalb von 2 Std. abgekühlt und eingefroren, im Kühlschrank aufgetaut, im Topf sprudelnd erhitzt mit Probe; der Mixtopf ist am Mittwoch nicht mehr nötig.",
+   "einfrieren": {
+    "name": "Hähnchen-Kokos-Curry",
+    "monate": 3
+   },
+   "kind": "Mildes Currypulver, keine Chili. Hähnchen klein schneiden, es muss ganz durchgegart sein. Blumenkohl und Karotten sind weich und lassen sich zerdrücken. Seine Portion vor dem Limettensaft abnehmen."
+  },
+  "pasta": {
+   "title": "Pasta in cremiger Paprika-Frischkäse-Soße",
+   "tags": [
+    "Vegetarisch",
+    "Pasta",
+    "Thermomix",
+    "Kinderliebling",
+    "Vorkochen"
+   ],
+   "time": {
+    "total": 25,
+    "active": 10
+   },
+   "base": 3,
+   "servingsNote": "3 Portionen = 2 Erwachsene + das Kind, mit 300 g Nudeln, weil alle gern Nudeln essen. Die Soße kochst du am Sonntag, 13.12., nach Suppe und Lasagne, während die Lasagne im Ofen ist; am Dienstag kochst du nur die Nudeln und machst die Soße im Mixtopf heiß.",
+   "ingredients": [
+    {
+     "a": 2,
+     "n": "Paprika, rot"
+    },
+    {
+     "a": 1,
+     "n": "Zwiebel"
+    },
+    {
+     "a": 1,
+     "n": "Knoblauchzehe"
+    },
+    {
+     "a": 15,
+     "u": "g",
+     "n": "Olivenöl"
+    },
+    {
+     "a": 1,
+     "u": "EL",
+     "n": "Tomatenmark (Mutti, doppelt konzentriert)"
+    },
+    {
+     "a": 100,
+     "u": "g",
+     "n": "Wasser (für die Soße)"
+    },
+    {
+     "a": 150,
+     "u": "g",
+     "n": "Milch"
+    },
+    {
+     "a": 100,
+     "u": "g",
+     "n": "Sahne"
+    },
+    {
+     "a": 1,
+     "u": "TL",
+     "n": "Gemüsebrühe, salzarm"
+    },
+    {
+     "a": 0.5,
+     "u": "TL",
+     "n": "Paprikapulver edelsüß"
+    },
+    {
+     "a": 150,
+     "u": "g",
+     "n": "Frischkäse natur"
+    },
+    {
+     "a": 2000,
+     "u": "g",
+     "n": "Wasser (für die Nudeln)"
+    },
+    {
+     "a": 1,
+     "u": "TL",
+     "n": "Salz"
+    },
+    {
+     "a": 300,
+     "u": "g",
+     "n": "Fusilli (La Molisana oder Rummo)"
+    },
+    {
+     "a": 30,
+     "u": "g",
+     "n": "Parmesan am Stück"
+    },
+    {
+     "n": "Pfeffer"
+    }
+   ],
+   "prep": [
+    "Sonntag: Paprika waschen, entkernen und in grobe Stücke schneiden. Zwiebel und Knoblauch schälen, Zwiebel halbieren.",
+    "Dienstag: Einen großen Topf für die Nudeln bereitstellen. Parmesan fein reiben."
+   ],
+   "steps": [
+    {
+     "t": "Sonntag: Paprika, Zwiebel und Knoblauch in den Mixtopf geben, zerkleinern und nach unten schieben.",
+     "dev": "tm",
+     "set": "5 Sek. · Stufe 5"
+    },
+    {
+     "t": "Olivenöl und Tomatenmark zugeben und dünsten.",
+     "dev": "tm",
+     "set": "4 Min. · Varoma · Stufe 1"
+    },
+    {
+     "t": "Wasser für die Soße, Milch, Sahne, Gemüsebrühe und Paprikapulver zugeben und die Soße köcheln lassen.",
+     "dev": "tm",
+     "set": "15 Min. · 90 °C · Stufe 2"
+    },
+    {
+     "t": "Frischkäse in den Mixtopf geben. 2 Min. abkühlen lassen, Messbecher einsetzen und die Soße fein pürieren.",
+     "dev": "tm",
+     "set": "30 Sek. · Stufe 4–8 langsam steigern"
+    },
+    {
+     "t": "Soße in eine Dose füllen, höchstens 2 Std. abkühlen lassen und bis Dienstag in den Kühlschrank stellen. Mixtopf ausspülen."
+    },
+    {
+     "t": "Dienstag: Das Wasser für die Nudeln mit dem Salz im großen Topf aufkochen, Fusilli hineingeben und nach Packungszeit fast bissfest garen, dabei ab und zu umrühren.",
+     "dev": "herd",
+     "set": "hohe Hitze · Packungszeit minus 1 Min."
+    },
+    {
+     "t": "Währenddessen die Soße in den Mixtopf geben und richtig heiß machen.",
+     "dev": "tm",
+     "set": "6 Min. · 90 °C · Stufe 1"
+    },
+    {
+     "t": "Nudeln abgießen, in den Mixtopf geben und kurz in der Soße ziehen lassen.",
+     "dev": "tm",
+     "set": "2 Min. · 90 °C · Linkslauf · Sanftrührstufe"
+    },
+    {
+     "t": "Probe: Eine Nudel probieren, sie muss weich mit leichtem Biss sein, sonst 1 Min. · 90 °C · Linkslauf · Sanftrührstufe weiter. Portion fürs Kind abnehmen, den Rest mit Pfeffer und Parmesan servieren."
+    }
+   ],
+   "store": "Euer Stern aus „Entdecken“. Vorlage: Rezeptwelt, TM31, Pasta in cremiger Paprika-Sauce (Leia124), https://www.rezeptwelt.de/hauptgerichte-mit-gemuese-rezepte/pasta-in-cremiger-paprika-sauce/3mvzqaie-f0664-265374-cfcd2-48sfy60l – Ablauf daraus: Paprika, Zwiebel und Knoblauch zerkleinern, mit Tomate und Öl andünsten, mit Brühe, Milch und Sahne 15 Min. · 90 °C köcheln, Nudeln im Topf garen und zum Schluss 2 Min. · 90 °C · Linkslauf · Sanftrührstufe in der Soße ziehen lassen. Angepasst: Frischkäse statt Schmelzkäse und Soßenbinder, Mutti-Tomatenmark statt Paprikamark, 300 g Nudeln. Die Soße am Sonntag kochen: hält 2 Tage im Kühlschrank; Nudeln immer frisch kochen. Geprüft und freigegeben am 10.12.2026: Nudeln starten im kochenden Wasser im Topf und bekommen Packungszeit minus 1 Min. plus 2 Min. in der heißen Soße, mit Nudelprobe; Mixtopf mit Soße und Nudeln gut 1,6 kg, unter 2 l. Die Seite war aus dieser Umgebung nicht abrufbar, Ablauf und Zeiten stammen aus der Suchauswertung. Geprüft und freigegeben am 10.12.2026 (Vorkochen am Wochenende): Soße unverändert gekocht (15 Min. · 90 °C) und mit Frischkäse püriert, innerhalb von 2 Std. gekühlt, am Dienstag 6 Min. · 90 °C erhitzt; Nudeln weiter im kochenden Wasser im Topf, Packungszeit minus 1 Min. plus 2 Min. in der heißen Soße mit Nudelprobe; Mixtopf gut 1,6 kg, unter 2 l. Geprüft und freigegeben am 13.12.2026 (neue Reihenfolge im Vorkoch-Block): Soße am Sonntag nach Suppe und Lasagne, während die Lasagne backt; Zubereitung, Mengen und Zeiten unverändert (15 Min. · 90 °C, Dienstag 6 Min. · 90 °C, Nudeln im kochenden Wasser mit Nudelprobe), Mixtopf vorher ausgespült.",
+   "kind": "Die Soße ist fein püriert und mild, Paprika bringt Vitamin C. Nudeln bei Bedarf halbieren, gut abkühlen lassen. Ohne Pfeffer, Parmesan nur eine Prise."
+  }
+ },
+ "extras": [],
+ "extrasIntro": "",
+ "shopping": {
+  "intro": "Am besten Donnerstag oder Freitag einkaufen.",
+  "howto": "„In Bring übernehmen“ legt alle Artikel auf einmal auf ihre Kacheln.",
+  "metzger": {
+   "name": "Metzger",
+   "items": [
+    {
+     "n": "Hähnchenbrust",
+     "q": "400 g"
+    }
+   ]
+  },
+  "groups": [
+   {
+    "name": "Obst & Gemüse",
+    "items": [
+     {
+      "n": "Karotten",
+      "q": "500 g"
+     },
+     {
+      "n": "Paprika",
+      "q": "3 Stück"
+     },
+     {
+      "n": "Zwiebeln",
+      "q": "3 Stück"
+     }
+    ]
+   },
+   {
+    "name": "Trockenwaren & Konserven",
+    "items": [
+     {
+      "n": "Linsen",
+      "q": "200 g"
+     },
+     {
+      "n": "Nudeln",
+      "q": "500 g"
+     }
+    ]
+   }
+  ]
+ },
+ "bring": {
+  "publicBase": "https://freund.github.io/Kochbuddy/rezepte/"
+ },
+ "history": []
+}

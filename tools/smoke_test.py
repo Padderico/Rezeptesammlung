@@ -47,7 +47,10 @@ def check_data():
             fail(f"{f.relative_to(ROOT)} ist kein gültiges JSON: {e}")
     idx = json.loads((ROOT / "app/daten/wochen.json").read_text(encoding="utf-8"))
     if not idx.get("weeks"):
-        fail("app/daten/wochen.json enthält keine Woche")
+        if json.loads((ROOT / "rezepte/rezepte.json").read_text(encoding="utf-8")):
+            fail("app/daten/wochen.json enthält keine Woche")
+        else:
+            ok("noch kein Wochenplan – neuer Haushalt")
     for w in idx.get("weeks", []):
         p = ROOT / "app/daten/wochen" / w["file"]
         if not p.exists():
@@ -120,7 +123,9 @@ def check_photos():
 
 
 def check_privacy():
-    names = re.compile(r"\b(" + "|".join(["An" + "ton", "An" + "ja", "Pad" + "de"]) + r")\b")
+    # Vornamen des Haushalts: fest die des ersten Haushalts, dazu KOCHBUDDY_NAMEN (Geheimnis im Repo, mit Komma getrennt)
+    extra = [x.strip() for x in os.environ.get("KOCHBUDDY_NAMEN", "").split(",") if len(x.strip()) > 1]
+    names = re.compile(r"\b(" + "|".join(["An" + "ton", "An" + "ja", "Pad" + "de"] + [re.escape(x) for x in extra]) + r")\b")
     hits = 0
     for sub in ("app/daten", "rezepte", "b", "einkauf", "liste"):
         for f in (ROOT / sub).rglob("*"):
@@ -149,8 +154,8 @@ def check_app():
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{port}/app/"
     idx = json.loads((ROOT / "app/daten/wochen.json").read_text(encoding="utf-8"))
-    wid = idx["weeks"][0]["file"].replace(".json", "")
-    wk = json.loads((ROOT / "app/daten/wochen" / f"{wid}.json").read_text(encoding="utf-8"))
+    wid = idx["weeks"][0]["file"].replace(".json", "") if idx.get("weeks") else None
+    wk = json.loads((ROOT / "app/daten/wochen" / f"{wid}.json").read_text(encoding="utf-8")) if wid else None
     n_all = len(json.loads((ROOT / "rezepte/rezepte.json").read_text(encoding="utf-8")))
     with sync_playwright() as p:
         b = p.chromium.launch(args=["--no-sandbox"], executable_path=os.environ.get("CHROME_PATH") or None)
@@ -177,17 +182,21 @@ def check_app():
             return False
 
         good = 0
-        good += visit("#/", ".wstrip", "Woche")
-        refs = []
-        for d in wk["days"]:
-            for m in d["meals"]:
-                ref = f"w:{wid}:{m['recipe']}"
-                if ref not in refs:
-                    refs.append(ref)
-        refs += [f"w:{wid}:{x}" for x in wk.get("extras", [])]
-        for ref in refs:
-            good += visit(f"#/r/{ref}", ".r-head h1", f"Rezept {ref}")
-        good += visit(f"#/k/{refs[0]}", ".cook-top", "Kochmodus")
+        if wk:
+            good += visit("#/", ".wstrip", "Woche")
+            refs = []
+            for d in wk["days"]:
+                for m in d["meals"]:
+                    ref = f"w:{wid}:{m['recipe']}"
+                    if ref not in refs:
+                        refs.append(ref)
+            refs += [f"w:{wid}:{x}" for x in wk.get("extras", [])]
+            for ref in refs:
+                good += visit(f"#/r/{ref}", ".r-head h1", f"Rezept {ref}")
+            good += visit(f"#/k/{refs[0]}", ".cook-top", "Kochmodus")
+        else:
+            good += visit("#/", ".first-plan", "Woche (noch kein Plan)")
+        good += visit("#/chat", "#view h1", "Chat")
         good += visit("#/vorkochen", "#view h1", "Vorkochen")
         good += visit("#/checkliste", "#view h1", "Checkliste")
         good += visit("#/entdecken", "#view h1", "Entdecken")
