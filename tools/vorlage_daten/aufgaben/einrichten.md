@@ -8,6 +8,11 @@ Organisation, Geheimnis) macht ihr selbst – die Anleitung dazu habt ihr bekomm
 2. Ist das öffentliche Repo noch leer: im Klon von Padderico/Rezeptesammlung ausführen
    `python3 tools/neuer_haushalt.py <klon-öffentlich> --repo {{REPO}} --daten {{DATEN}} --daten-ziel <klon-privat>`
    und, falls es schon ein gemeinsames Repo mit Freunden gibt, `--gemeinsam <org>/<repo> --haus <kennung>` dazu.
+   Wurden die Repos vorbereitet und an euch übertragen (sie lagen vorher in einem anderen GitHub-Konto): neuer_haushalt.py
+   nicht erneut ausführen, sondern in beiden Repos alle Fundstellen ersetzen (grep -rl, ohne .git): alter Besitzer/Repo →
+   euer Konto/Repo, alte Seite → eure Seite (https://<konto in Kleinbuchstaben>.github.io/<Repo>/). Betroffen sind vor
+   allem app/daten/haushalt.json, app/iphone/heute.js, index.html, README.md, CLAUDE.md und aufgaben/*.md. Nichts in
+   Padderico/Rezeptesammlung ändern (das bleibt die Quelle für App-Updates). Danach weiter mit Schritt 3.
 3. Steckbrief: steckbrief.md im privaten Repo Abschnitt für Abschnitt mit der Familie ausfüllen – mit kurzen Fragen
    (AskUserQuestion, wo es passt), nichts erfinden, Unbekanntes leer lassen. Namen und Adresse stehen nur hier.
 4. Einstellungen in app/daten/haushalt.json (öffentliches Repo) nach dem Steckbrief setzen: `kind` nur auf true, wenn

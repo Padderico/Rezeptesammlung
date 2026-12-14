@@ -1,7 +1,10 @@
 /* Kochbuddy – Service Worker.
    Alles kommt frisch vom GitHub-Repo (Plan, Rezepte und der App-Code selbst). Der Speicher auf dem Handy ist nur
    der Rückfall ohne Netz bzw. bei sehr langsamem WLAN. Schriften und Icons ändern sich nie und kommen aus dem Speicher. */
-const VERSION = "kochbuddy-36";
+const VERSION = "kochbuddy-37";
+// Eigener Speicher je App: Mehrere Kochbuddys unter derselben Adresse dürfen sich die Caches nicht gegenseitig löschen.
+const SCOPE = (new URL(self.registration.scope).pathname.split("/")[1] || "");
+const CACHE = `${VERSION}@${SCOPE}`;
 const SHELL = [
   "./", "index.html", "app.css", "app.js", "manifest.webmanifest", "favicon.svg",
   "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/badge-96.png",
@@ -14,7 +17,7 @@ const SLOW_MS = 4000; // so lange wird aufs Netz gewartet, wenn schon eine gespe
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
-    caches.open(VERSION)
+    caches.open(CACHE)
       .then((c) => Promise.all(SHELL.map((u) => fetch(u, { cache: "no-cache" }).then((r) => (r.ok ? c.put(u, r) : null)).catch(() => null))))
       .then(() => self.skipWaiting())
   );
@@ -23,14 +26,14 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("kochbuddy-") && k !== VERSION && k !== FOTO_CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("kochbuddy-") && k !== CACHE && k !== FOTO_CACHE && (k.endsWith(`@${SCOPE}`) || !k.includes("@"))).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
 function networkFirst(url, fallbackUrl) {
   const net = fetch(url, { cache: "no-cache", credentials: "same-origin" }).then((res) => {
-    if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(url, copy)); }
+    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(url, copy)); }
     return res;
   });
   const stored = caches.match(url, { ignoreSearch: true }).then((hit) => hit || (fallbackUrl ? caches.match(fallbackUrl) : undefined));

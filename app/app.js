@@ -99,8 +99,11 @@
   }
   const shortLabel = (w) => (w.week ? w.week.label : w.label).replace(/\s\d{4}$/, "");
 
-  /* ---------- Zustand (nur auf diesem Gerät) ---------- */
-  const LS = "kochbuddy.v1";
+  /* ---------- Zustand (nur auf diesem Gerät) ----------
+     Mehrere Kochbuddys unter derselben Adresse (z. B. user.github.io/Rezeptesammlung und user.github.io/Kochbuddy)
+     teilen sich den Browser-Speicher. Jede weitere App bekommt deshalb eigene Schlüssel mit ihrem Pfad. */
+  const NS = (() => { const p = location.pathname.split("/")[1] || ""; return p && p !== "Rezeptesammlung" ? "@" + p : ""; })();
+  const LS = "kochbuddy.v1" + NS;
   const defaults = () => ({
     portions: {}, ing: {}, steps: {}, prep: {}, cook: {}, timers: [], block: {}, check: {}, rem: {}, eat: {}, swaps: {}, bringAck: {}, bringOpened: {},
     settings: { sound: true, vibrate: true, scale: 1, theme: "auto", eat: { Mittag: "12:00", Abend: "18:00" }, installHint: true },
@@ -1557,7 +1560,7 @@
   }
   const repoName = (full) => String(full || "").split("/")[1] || full;
   let GH_REPO = HAUS.repo;
-  const GH_KEY = "kochbuddy.gh";
+  const GH_KEY = "kochbuddy.gh" + NS;
   const tokenUrl = (owner, name, desc) => `https://github.com/settings/personal-access-tokens/new?name=${encodeURIComponent(name)}&description=${encodeURIComponent(desc)}&target_name=${encodeURIComponent(owner)}&expires_in=none&contents=write`;
   const ghToken = () => { try { return JSON.parse(localStorage.getItem(GH_KEY) || "{}").token || ""; } catch (e) { return ""; } };
   const setGhToken = (t) => { try { if (t) localStorage.setItem(GH_KEY, JSON.stringify({ token: t, at: Date.now() })); else localStorage.removeItem(GH_KEY); } catch (e) { /* gesperrt */ } };
@@ -2705,7 +2708,7 @@
      Familienrezepte, darum nur im privaten Repo: kochbuch/og.json (Titel, Bereiche = Farben im Ordner, Rezepte)
      und die Seitenfotos unter kochbuch/seiten/. Die App liest beides mit dem Schlüssel des Geräts und merkt sich die
      Sammlung auf dem Gerät (auch ohne Netz da); frisch geholt wird höchstens alle 6 Stunden. Rezepte heißen og:<slug>. */
-  const OG_PATH = "/contents/kochbuch/og.json", OG_LS = "kochbuddy.og", OG_PICS = "kochbuddy-fotos-1";
+  const OG_PATH = "/contents/kochbuch/og.json", OG_LS = "kochbuddy.og" + NS, OG_PICS = "kochbuddy-fotos-1";
   let og = null, ogAt = 0, ogBusy = null;
   function ogLocal() {
     if (og || embedded) return og;
@@ -2782,7 +2785,7 @@
      Geschickte Rezepte sind vollständig in der Nachricht enthalten (auch eigene, private Rezepte). „Merken“ legt
      sie in die eigene private Ablage (geteilt/rezepte.json) – dort findet sie der eigene Buddy und plant sie ein.
      Die Rezepte des anderen Haushalts kommen direkt von dessen Seite (öffentlich, ohne Schlüssel lesbar). */
-  const GEM_KEY = "kochbuddy.gh2";
+  const GEM_KEY = "kochbuddy.gh2" + NS;
   const gemToken = () => { try { return JSON.parse(localStorage.getItem(GEM_KEY) || "{}").token || ""; } catch (e) { return ""; } };
   const setGemToken = (t) => { try { if (t) localStorage.setItem(GEM_KEY, JSON.stringify({ token: t, at: Date.now() })); else localStorage.removeItem(GEM_KEY); } catch (e) { /* gesperrt */ } };
   const gemOn = () => !embedded && !!HAUS.gemeinsam;
