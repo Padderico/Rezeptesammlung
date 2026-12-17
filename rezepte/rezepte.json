@@ -91,7 +91,7 @@
   "total": 40,
   "last": "KW 52/2026",
   "extra": false,
-  "current": true
+  "current": false
  },
  {
   "slug": "fantakuchen-vom-blech",
@@ -529,9 +529,9 @@
    "Leicht"
   ],
   "total": 15,
-  "last": "KW 49/2026",
+  "last": "KW 52/2026",
   "extra": false,
-  "current": false
+  "current": true
  },
  {
   "slug": "lachs-aus-dem-varoma-mit-kartoffeln-gemuese-und-zitronen-dill-sosse",
@@ -760,7 +760,7 @@
   "total": 80,
   "last": "KW 52/2026",
   "extra": false,
-  "current": true
+  "current": false
  },
  {
   "slug": "rahmschnitzel-mit-champignons-aus-dem-ofen-spaetzle-und-erbsen",
