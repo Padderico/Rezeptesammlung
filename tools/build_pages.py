@@ -222,7 +222,7 @@ def main():
 <h2>Ersatzgerichte dieser Woche</h2>
 <ul class="list">{items([m for m in current if m.get('extra')])}</ul>
 <h2>Einkaufsliste dieser Woche</h2>
-<ul class="list"><li><a href="einkauf/{e(bring.einkauf_urls(plan)['super'].rsplit('/', 1)[1])}"><b>Supermarkt</b><small>ganze Liste auf einmal in Bring</small></a></li><li><a href="einkauf/{e(bring.einkauf_urls(plan)['metzger'].rsplit('/', 1)[1])}"><b>Metzger</b><small>ganze Liste auf einmal in Bring</small></a></li></ul>
+<ul class="list"><li><a href="einkauf/{e(bring.einkauf_urls(plan)['super'].rsplit('/', 1)[1])}"><b>Alles</b><small>ganze Liste inkl. Metzger auf einmal in Bring</small></a></li><li><a href="einkauf/{e(bring.einkauf_urls(plan)['metzger'].rsplit('/', 1)[1])}"><b>Nur Metzger</b><small>nur die Fleisch- und Wurstartikel in Bring</small></a></li></ul>
 <h2>Alle Rezepte ({len(manifest)})</h2>
 <ul class="list">{items(manifest)}</ul>
 <h2>Weitere</h2>
@@ -245,14 +245,15 @@ def main():
 
 
 def einkauf_pages(plan):
-    """Ganze Wocheneinkaufsliste als importierbare Seite (Supermarkt und Metzger getrennt)."""
+    """Ganze Wocheneinkaufsliste als importierbare Seite. Die ganze Liste (…-supermarkt.html) enthält alles,
+    auch die Artikel vom Metzger (Wunsch von Anja, 10.12.2026); die Metzger-Liste gibt es zusätzlich."""
     e = html.escape
     shop = bring.normalize_shopping(copy.deepcopy(plan["shopping"]), UNKNOWN)
     urls = bring.einkauf_urls(plan)
     w = plan["week"]
     out = ROOT / "einkauf"
     out.mkdir(exist_ok=True)
-    parts = {"super": ("Supermarkt", [it for g in shop["groups"] for it in g["items"]]),
+    parts = {"super": ("ganze Liste inkl. Metzger", [it for g in shop["groups"] for it in g["items"]] + list(shop["metzger"]["items"])),
              "metzger": ("Metzger", shop["metzger"]["items"])}
     for k, (label, items) in parts.items():
         lines = [anonym(x) for x in bring.shopping_lines(items)]
