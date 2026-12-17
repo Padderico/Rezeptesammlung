@@ -144,13 +144,13 @@
     {"key": "Zuckerstreusel", "anzeige": "Zuckerstreusel", "varianten": ["bunte Zuckerstreusel", "Streusel", "Konfetti-Streusel"]},
     {"key": "Fanta", "anzeige": "Fanta", "varianten": ["Fanta Orange", "Orangenlimonade"]},
     {"key": "Salz", "anzeige": "Salz", "varianten": []},
-    {"key": "Pfeffer", "anzeige": "Pfeffer", "varianten": []},
+    {"key": "Pfeffer", "anzeige": "Pfeffer", "varianten": ["Pfefferkörner", "Pfefferkörner, schwarz"]},
     {"key": "Olivenöl", "anzeige": "Olivenöl", "varianten": []},
     {"key": "Öl", "anzeige": "Öl", "varianten": ["Rapsöl", "Sonnenblumenöl", "Speiseöl"]},
     {"key": "Essig", "anzeige": "Essig", "varianten": ["Kräuteressig", "Apfelessig", "Weißweinessig", "Rotweinessig", "Balsamico"], "zusatz": {"Kräuteressig": "Kräuteressig", "Apfelessig": "Apfelessig", "Weißweinessig": "Weißweinessig", "Rotweinessig": "Rotweinessig", "Balsamico": "Balsamico"}},
     {"key": "Gemüsebrühe", "anzeige": "Gemüsebrühe", "varianten": ["Brühe", "Gemüsebrühpulver", "Gemüsebouillon"]},
     {"key": "Honig", "anzeige": "Honig", "varianten": []},
-    {"key": "Senf", "anzeige": "Senf", "varianten": []},
+    {"key": "Senf", "anzeige": "Senf", "varianten": ["Dijon-Senf", "Dijonsenf"]},
     {"key": "Speisestärke", "anzeige": "Speisestärke", "varianten": ["Maisstärke", "Stärke"]},
     {"key": "Sojasauce", "anzeige": "Sojasauce", "varianten": ["Sojasoße", "Sojasauce salzreduziert"]},
     {"key": "Paprikapulver", "anzeige": "Paprikapulver", "varianten": ["Paprika edelsüß", "Paprikapulver edelsüß"]},
@@ -179,6 +179,11 @@
     {"key": "Alufolie", "anzeige": "Alufolie", "varianten": ["Aluminiumfolie"]},
     {"key": "Milchreis", "anzeige": "Milchreis", "varianten": ["Rundkornreis"]},
     {"key": "Kirschen", "anzeige": "Kirschen", "varianten": ["Kirsche", "Sauerkirschen", "Sauerkirsche", "Schattenmorellen"], "zusatz": {"Sauerkirschen": "Sauerkirschen", "Sauerkirsche": "Sauerkirschen", "Schattenmorellen": "Sauerkirschen"}},
-    {"key": "Schnitzel", "anzeige": "Schnitzel", "varianten": ["Schweineschnitzel", "Schnitzel vom Schwein"], "zusatz": {"Schweineschnitzel": "vom Schwein", "Schnitzel vom Schwein": "vom Schwein"}}
+    {"key": "Schnitzel", "anzeige": "Schnitzel", "varianten": ["Schweineschnitzel", "Schnitzel vom Schwein"], "zusatz": {"Schweineschnitzel": "vom Schwein", "Schnitzel vom Schwein": "vom Schwein"}},
+    {"key": "Traubensaft", "anzeige": "Traubensaft", "varianten": ["roter Traubensaft", "Traubensaft rot"]},
+    {"key": "Rinderfond", "anzeige": "Rinderfond", "varianten": ["Rinderfond aus dem Glas", "Fond"]},
+    {"key": "Schokolade", "anzeige": "Schokolade", "varianten": ["Zartbitterschokolade", "Edelbitterschokolade", "Zartbitter-Schokolade"]},
+    {"key": "Seelen", "anzeige": "Seelen", "varianten": ["Seele", "Dinkelseelen"]},
+    {"key": "Aufbackbrötchen", "anzeige": "Aufbackbrötchen", "varianten": ["Brötchen zum Aufbacken"]}
   ]
 }

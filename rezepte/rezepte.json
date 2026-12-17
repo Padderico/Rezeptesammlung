@@ -614,7 +614,7 @@
   ],
   "total": 35,
   "last": "KW 52/2026",
-  "extra": false,
+  "extra": true,
   "current": true
  },
  {
@@ -663,6 +663,21 @@
   "last": "KW 49/2026",
   "extra": true,
   "current": false
+ },
+ {
+  "slug": "mousse-au-chocolat",
+  "first": "KW 52/2026",
+  "title": "Mousse au Chocolat",
+  "tags": [
+   "Vegetarisch",
+   "Süß",
+   "Nachtisch",
+   "Festessen"
+  ],
+  "total": 30,
+  "last": "KW 52/2026",
+  "extra": false,
+  "current": true
  },
  {
   "slug": "one-pot-nudeln-mit-brokkoli-erbsen-und-frischkaese",
@@ -840,6 +855,24 @@
    "Festessen"
   ],
   "total": 240,
+  "last": "KW 52/2026",
+  "extra": false,
+  "current": false
+ },
+ {
+  "slug": "rinderrouladen-mit-speck-und-gurke-apfelrotkohl-und-spaetzle",
+  "first": "KW 52/2026",
+  "title": "Rinderrouladen mit Speck und Gurke, Apfelrotkohl und Spätzle",
+  "tags": [
+   "Fleisch",
+   "Ofen",
+   "Thermomix",
+   "Eisen",
+   "Vorkochen",
+   "Einfrieren",
+   "Festessen"
+  ],
+  "total": 300,
   "last": "KW 52/2026",
   "extra": false,
   "current": true
