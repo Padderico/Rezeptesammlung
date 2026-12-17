@@ -1,0 +1,140 @@
+{
+ "week": "kw52-2026",
+ "updates": [
+  {
+   "id": "1217-2133",
+   "at": "2026-12-17T21:33+01:00",
+   "changes": [],
+   "add": [
+    {
+     "n": "Zwiebeln",
+     "q": "8 Stück und 4 Schalotten",
+     "neu": false
+    },
+    {
+     "n": "Kartoffeln",
+     "q": "800 g mehligkochend, 1-kg-Beutel",
+     "neu": false
+    },
+    {
+     "n": "Sellerie",
+     "q": "1 Knolle, ca. 400 g",
+     "neu": false
+    },
+    {
+     "n": "Lauch",
+     "q": "3 Stangen",
+     "neu": false
+    },
+    {
+     "n": "Sahne",
+     "q": "3 Becher à 200 g",
+     "neu": false
+    },
+    {
+     "n": "Käse",
+     "q": "ca. 200 g in Scheiben",
+     "neu": true
+    },
+    {
+     "n": "Eier",
+     "q": "1 Packung à 6 Stück, Größe L, MHD frühestens 10.1.2027, für die Mousse sehr frisch",
+     "neu": false
+    },
+    {
+     "n": "Traubensaft",
+     "q": "1 Flasche à 1 l, rot",
+     "neu": true
+    },
+    {
+     "n": "Rinderfond",
+     "q": "3 Gläser à 400 ml",
+     "neu": true
+    },
+    {
+     "n": "Essiggurken",
+     "q": "1 großes Glas, 12 dicke Gewürzgurken",
+     "neu": true
+    },
+    {
+     "n": "Schokolade",
+     "q": "2 Tafeln à 100 g, Zartbitter, mind. 50 % Kakao",
+     "neu": true
+    },
+    {
+     "n": "Senf",
+     "q": "mittelscharf und 1 Glas Dijon-Senf",
+     "neu": false
+    },
+    {
+     "n": "Sojasauce",
+     "q": "1 Flasche, hell",
+     "neu": false
+    },
+    {
+     "n": "Pfeffer",
+     "q": "schwarz, gemahlen und ganze Körner",
+     "neu": false
+    },
+    {
+     "n": "Seelen",
+     "q": "ca. 6 Stück, frisch vom Bäcker oder Markt",
+     "neu": true
+    },
+    {
+     "n": "Aufbackbrötchen",
+     "q": "1 Packung",
+     "neu": true
+    },
+    {
+     "n": "Rouladennadeln",
+     "q": "1 Rolle Küchengarn oder Rouladennadeln für 12 Rouladen",
+     "neu": false
+    },
+    {
+     "n": "Rinderrouladen",
+     "q": "12 Stück à ca. 180 g, zusammen ca. 2,2 kg, vorbestellen",
+     "neu": false
+    },
+    {
+     "n": "Speck",
+     "q": "12 dünne Scheiben für die Rouladen",
+     "neu": false
+    },
+    {
+     "n": "Schinken",
+     "q": "ca. 200 g in Scheiben",
+     "neu": true
+    }
+   ],
+   "remove": [
+    {
+     "n": "Ingwer",
+     "q": "1 kleines Stück"
+    },
+    {
+     "n": "Champignons",
+     "q": "150 g"
+    },
+    {
+     "n": "Pak Choi",
+     "q": "2 Stück"
+    },
+    {
+     "n": "Frühlingszwiebeln",
+     "q": "1 Bund"
+    },
+    {
+     "n": "Mie-Nudeln",
+     "q": "1 Packung, ca. 250 g"
+    },
+    {
+     "n": "Mais",
+     "q": "1 kleine Dose à 140 g"
+    }
+   ],
+   "url": "https://padderico.github.io/Rezeptesammlung/einkauf/kw52-2026-nachkauf-1217-2133.html",
+   "bring": "https://api.getbring.com/rest/bringrecipes/deeplink?url=https%3A%2F%2Fpadderico.github.io%2FRezeptesammlung%2Feinkauf%2Fkw52-2026-nachkauf-1217-2133.html&source=web&baseQuantity=1&requestedQuantity=1"
+  }
+ ]
+}
