@@ -158,6 +158,8 @@
     {"key": "Gefrierbeutel", "anzeige": "Gefrierbeutel", "varianten": []},
     {"key": "Griess", "anzeige": "Grieß", "varianten": ["Weichweizengrieß", "Weichweizengriess", "Griess"]},
     {"key": "Backpulver", "anzeige": "Backpulver", "varianten": []},
+    {"key": "Hefe", "anzeige": "Hefe", "varianten": ["Frischhefe", "Hefewürfel", "Trockenhefe"]},
+    {"key": "Kümmel", "anzeige": "Kümmel", "varianten": ["Kümmel gemahlen", "Kümmelpulver"]},
     {"key": "Zimt", "anzeige": "Zimt", "varianten": ["Zimt gemahlen", "Zimtpulver"]},
     {"key": "Muskat", "anzeige": "Muskat", "varianten": ["Muskatnuss", "Muskatnuß", "Muskatpulver"]},
     {"key": "Lorbeerblätter", "anzeige": "Lorbeerblätter", "varianten": ["Lorbeerblatt", "Lorbeer"], "stueck": {"Lorbeerblatt": "Blatt", "Lorbeerblätter": "Blatt"}},
