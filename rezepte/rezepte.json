@@ -782,7 +782,7 @@
   ],
   "total": 35,
   "last": "KW 53/2026",
-  "extra": false,
+  "extra": true,
   "current": true
  },
  {
@@ -881,6 +881,23 @@
   "last": "KW 51/2026",
   "extra": false,
   "current": false
+ },
+ {
+  "slug": "penne-mit-lachs-in-tomaten-sahne-sosse-mit-dill",
+  "first": "KW 53/2026",
+  "title": "Penne mit Lachs in Tomaten-Sahne-Soße mit Dill",
+  "tags": [
+   "Fisch",
+   "Pasta",
+   "Thermomix",
+   "Varoma",
+   "One-Pot",
+   "Italienisch"
+  ],
+  "total": 35,
+  "last": "KW 53/2026",
+  "extra": false,
+  "current": true
  },
  {
   "slug": "pfannkuchen-mit-selbst-gemachtem-apfelmus",

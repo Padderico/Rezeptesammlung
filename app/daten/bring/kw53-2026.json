@@ -188,6 +188,28 @@
    ],
    "url": "https://padderico.github.io/Rezeptesammlung/einkauf/kw53-2026-nachkauf-1227-2258.html",
    "bring": "https://api.getbring.com/rest/bringrecipes/deeplink?url=https%3A%2F%2Fpadderico.github.io%2FRezeptesammlung%2Feinkauf%2Fkw53-2026-nachkauf-1227-2258.html&source=web&baseQuantity=1&requestedQuantity=1"
+  },
+  {
+   "id": "1228-0024",
+   "at": "2026-12-28T00:24+01:00",
+   "changes": [
+    "Montag Mittag: Penne mit Lachs in Tomaten-Sahne-Soße mit Dill statt Nudeln in Lachs-Lauch-Rahmsoße mit Dill"
+   ],
+   "add": [
+    {
+     "n": "Lauch",
+     "q": "1 Stange",
+     "neu": false
+    },
+    {
+     "n": "passierte Tomaten",
+     "q": "2 Flaschen à 700 g, Mutti",
+     "neu": false
+    }
+   ],
+   "remove": [],
+   "url": "https://padderico.github.io/Rezeptesammlung/einkauf/kw53-2026-nachkauf-1228-0024.html",
+   "bring": "https://api.getbring.com/rest/bringrecipes/deeplink?url=https%3A%2F%2Fpadderico.github.io%2FRezeptesammlung%2Feinkauf%2Fkw53-2026-nachkauf-1228-0024.html&source=web&baseQuantity=1&requestedQuantity=1"
   }
  ]
 }
