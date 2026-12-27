@@ -1,0 +1,135 @@
+{
+ "week": "kw53-2026",
+ "updates": [
+  {
+   "id": "1227-2126",
+   "at": "2026-12-27T21:26+01:00",
+   "changes": [
+    "Montag Mittag: One-Pot-Nudeln mit Lachs & Spinat statt Brokkoli-Kartoffel-Cremesuppe",
+    "Montag Abend: Kartoffel-Karotten-Lauch-Suppe statt Lachsrisotto mit Erbsen",
+    "Mittwoch Mittag: Kartoffel-Karotten-Lauch-Suppe statt Brokkoli-Kartoffel-Cremesuppe"
+   ],
+   "add": [
+    {
+     "n": "Kartoffeln",
+     "q": "1 kg festkochend",
+     "neu": false
+    },
+    {
+     "n": "Lauch",
+     "q": "2 Stangen",
+     "neu": false
+    },
+    {
+     "n": "Champignons",
+     "q": "150 g, 1 Schale",
+     "neu": false
+    },
+    {
+     "n": "Zitrone",
+     "q": "1 Stück, Bio",
+     "neu": false
+    },
+    {
+     "n": "Äpfel",
+     "q": "1 Stück",
+     "neu": false
+    },
+    {
+     "n": "Frischkäse",
+     "q": "1 Becher à 200 g, natur",
+     "neu": false
+    },
+    {
+     "n": "Parmesan",
+     "q": "1 kleines Stück",
+     "neu": false
+    },
+    {
+     "n": "Nudeln",
+     "q": "600 g Penne oder Fusilli, 2 Packungen à 500 g, La Molisana oder Rummo",
+     "neu": false
+    },
+    {
+     "n": "Mais",
+     "q": "1 kleine Dose à 140 g",
+     "neu": false
+    },
+    {
+     "n": "Spinat",
+     "q": "250 g, TK-Blattspinat",
+     "neu": true
+    },
+    {
+     "n": "Brot",
+     "q": "1 Bauernbrot",
+     "neu": false
+    }
+   ],
+   "remove": [
+    {
+     "n": "Paprika",
+     "q": "2 Stück, rot und gelb"
+    },
+    {
+     "n": "Zucchini",
+     "q": "1 Stück"
+    },
+    {
+     "n": "Radieschen",
+     "q": "1 Bund"
+    },
+    {
+     "n": "Kohlrabi",
+     "q": "1 Stück"
+    },
+    {
+     "n": "Quark",
+     "q": "400 g"
+    },
+    {
+     "n": "Raclettekäse",
+     "q": "600 g in Scheiben, aus pasteurisierter Milch"
+    },
+    {
+     "n": "Risottoreis",
+     "q": "250 g"
+    },
+    {
+     "n": "Essiggurken",
+     "q": "1 Glas"
+    },
+    {
+     "n": "Paprikapulver",
+     "q": "edelsüß"
+    },
+    {
+     "n": "Brokkoli",
+     "q": "350 g, TK"
+    },
+    {
+     "n": "Erbsen",
+     "q": "1 Packung, TK"
+    },
+    {
+     "n": "Putenbrust",
+     "q": "200 g, dünn geschnitten"
+    },
+    {
+     "n": "Schinken",
+     "q": "300 g, gekocht, dünn geschnitten"
+    },
+    {
+     "n": "Speck",
+     "q": "80 g in dünnen Scheiben"
+    },
+    {
+     "n": "Aufschnitt",
+     "q": "100 g, mild, z. B. Lyoner"
+    }
+   ],
+   "url": "https://padderico.github.io/Rezeptesammlung/einkauf/kw53-2026-nachkauf-1227-2126.html",
+   "bring": "https://api.getbring.com/rest/bringrecipes/deeplink?url=https%3A%2F%2Fpadderico.github.io%2FRezeptesammlung%2Feinkauf%2Fkw53-2026-nachkauf-1227-2126.html&source=web&baseQuantity=1&requestedQuantity=1"
+  }
+ ]
+}

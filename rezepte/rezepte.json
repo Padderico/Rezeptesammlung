@@ -43,7 +43,7 @@
   "total": 50,
   "last": "KW 53/2026",
   "extra": false,
-  "current": true
+  "current": false
  },
  {
   "slug": "brokkoli-nudelauflauf-mit-kaesesosse",
@@ -442,6 +442,24 @@
   "current": false
  },
  {
+  "slug": "kartoffel-karotten-lauch-suppe",
+  "first": "KW 53/2026",
+  "title": "Kartoffel-Karotten-Lauch-Suppe",
+  "tags": [
+   "Vegetarisch",
+   "Suppe",
+   "Kartoffel",
+   "Thermomix",
+   "One-Pot",
+   "Vorkochen",
+   "Einfrieren"
+  ],
+  "total": 50,
+  "last": "KW 53/2026",
+  "extra": false,
+  "current": true
+ },
+ {
   "slug": "kartoffel-karotten-puffer-vom-blech-mit-fruehlingsquark",
   "first": "KW 47/2026",
   "title": "Kartoffel-Karotten-Puffer vom Blech mit Frühlingsquark",
@@ -568,7 +586,7 @@
   ],
   "total": 45,
   "last": "KW 53/2026",
-  "extra": false,
+  "extra": true,
   "current": true
  },
  {
@@ -728,9 +746,9 @@
    "Eisen"
   ],
   "total": 35,
-  "last": "KW 50/2026",
+  "last": "KW 53/2026",
   "extra": false,
-  "current": false
+  "current": true
  },
  {
   "slug": "one-pot-penne-mit-haehnchen-brokkoli-und-parmesan",
@@ -797,7 +815,7 @@
   "total": 80,
   "last": "KW 53/2026",
   "extra": false,
-  "current": true
+  "current": false
  },
  {
   "slug": "rahmschnitzel-mit-champignons-aus-dem-ofen-spaetzle-und-erbsen",
@@ -844,9 +862,9 @@
    "Einfrieren"
   ],
   "total": 175,
-  "last": "KW 52/2026",
+  "last": "KW 53/2026",
   "extra": true,
-  "current": false
+  "current": true
  },
  {
   "slug": "rindergulasch-mit-spaetzle-und-gurkensalat",
@@ -1003,7 +1021,7 @@
   "total": 25,
   "last": "KW 53/2026",
   "extra": false,
-  "current": true
+  "current": false
  },
  {
   "slug": "zwiebelkuchen-vom-blech-mit-feldsalat",
@@ -1035,8 +1053,8 @@
    "Kinderliebling"
   ],
   "total": 55,
-  "last": "KW 50/2026",
-  "extra": false,
-  "current": false
+  "last": "KW 53/2026",
+  "extra": true,
+  "current": true
  }
 ]
