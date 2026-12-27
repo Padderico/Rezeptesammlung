@@ -150,6 +150,7 @@
     {"key": "Essig", "anzeige": "Essig", "varianten": ["Kräuteressig", "Apfelessig", "Weißweinessig", "Rotweinessig", "Balsamico"], "zusatz": {"Kräuteressig": "Kräuteressig", "Apfelessig": "Apfelessig", "Weißweinessig": "Weißweinessig", "Rotweinessig": "Rotweinessig", "Balsamico": "Balsamico"}},
     {"key": "Gemüsebrühe", "anzeige": "Gemüsebrühe", "varianten": ["Brühe", "Gemüsebrühpulver", "Gemüsebouillon"]},
     {"key": "Honig", "anzeige": "Honig", "varianten": []},
+    {"key": "Kapern", "anzeige": "Kapern", "varianten": []},
     {"key": "Senf", "anzeige": "Senf", "varianten": ["Dijon-Senf", "Dijonsenf"]},
     {"key": "Speisestärke", "anzeige": "Speisestärke", "varianten": ["Maisstärke", "Stärke"]},
     {"key": "Sojasauce", "anzeige": "Sojasauce", "varianten": ["Sojasoße", "Sojasauce salzreduziert"]},

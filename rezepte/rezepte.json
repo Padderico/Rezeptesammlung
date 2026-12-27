@@ -53,13 +53,13 @@
    "Vegetarisch",
    "Pasta",
    "Thermomix",
-   "Ofen",
-   "One-Pot"
+   "Varoma",
+   "Ofen"
   ],
-  "total": 45,
-  "last": "KW 47/2026",
+  "total": 60,
+  "last": "KW 53/2026",
   "extra": true,
-  "current": false
+  "current": true
  },
  {
   "slug": "cremige-karotten-frischkaese-nudeln",
@@ -458,6 +458,24 @@
   "current": false
  },
  {
+  "slug": "kartoffel-hack-auflauf-mit-kartoffelbrei-haube",
+  "first": "KW 53/2026",
+  "title": "Kartoffel-Hack-Auflauf mit Kartoffelbrei-Haube",
+  "tags": [
+   "Fleisch",
+   "Kartoffel",
+   "Thermomix",
+   "Ofen",
+   "Eisen",
+   "Vorkochen",
+   "Einfrieren"
+  ],
+  "total": 120,
+  "last": "KW 53/2026",
+  "extra": true,
+  "current": true
+ },
+ {
   "slug": "kartoffel-karotten-lauch-suppe",
   "first": "KW 53/2026",
   "title": "Kartoffel-Karotten-Lauch-Suppe",
@@ -521,6 +539,23 @@
    "Eisen"
   ],
   "total": 85,
+  "last": "KW 53/2026",
+  "extra": true,
+  "current": true
+ },
+ {
+  "slug": "koenigsberger-klopse-mit-kartoffeln",
+  "first": "KW 53/2026",
+  "title": "Königsberger Klopse mit Kartoffeln",
+  "tags": [
+   "Fleisch",
+   "Thermomix",
+   "Varoma",
+   "Vorkochen",
+   "Einfrieren",
+   "Deutsch"
+  ],
+  "total": 90,
   "last": "KW 53/2026",
   "extra": true,
   "current": true
@@ -747,7 +782,7 @@
   ],
   "total": 35,
   "last": "KW 53/2026",
-  "extra": true,
+  "extra": false,
   "current": true
  },
  {
@@ -812,7 +847,7 @@
   "total": 35,
   "last": "KW 53/2026",
   "extra": false,
-  "current": true
+  "current": false
  },
  {
   "slug": "one-pot-penne-mit-haehnchen-brokkoli-und-parmesan",
@@ -897,6 +932,21 @@
   "current": false
  },
  {
+  "slug": "rinder-gemuese-eintopf-aus-dem-gefrierschrank",
+  "first": "KW 53/2026",
+  "title": "Rinder-Gemüse-Eintopf aus dem Gefrierschrank",
+  "tags": [
+   "Fleisch",
+   "Suppe",
+   "Eisen",
+   "Aufwärmen"
+  ],
+  "total": 25,
+  "last": "KW 53/2026",
+  "extra": false,
+  "current": true
+ },
+ {
   "slug": "rinder-gemuese-eintopf-mit-kartoffeln",
   "first": "KW 48/2026",
   "title": "Rinder-Gemüse-Eintopf mit Kartoffeln",
@@ -911,7 +961,7 @@
   "total": 135,
   "last": "KW 53/2026",
   "extra": false,
-  "current": true
+  "current": false
  },
  {
   "slug": "rindergulasch-mit-karotten-und-spaetzle",
@@ -928,7 +978,7 @@
   "total": 175,
   "last": "KW 53/2026",
   "extra": true,
-  "current": true
+  "current": false
  },
  {
   "slug": "rindergulasch-mit-spaetzle-und-gurkensalat",
@@ -1119,6 +1169,6 @@
   "total": 55,
   "last": "KW 53/2026",
   "extra": true,
-  "current": true
+  "current": false
  }
 ]

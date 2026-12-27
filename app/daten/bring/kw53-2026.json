@@ -130,6 +130,64 @@
    ],
    "url": "https://padderico.github.io/Rezeptesammlung/einkauf/kw53-2026-nachkauf-1227-2126.html",
    "bring": "https://api.getbring.com/rest/bringrecipes/deeplink?url=https%3A%2F%2Fpadderico.github.io%2FRezeptesammlung%2Feinkauf%2Fkw53-2026-nachkauf-1227-2126.html&source=web&baseQuantity=1&requestedQuantity=1"
+  },
+  {
+   "id": "1227-2258",
+   "at": "2026-12-27T22:58+01:00",
+   "changes": [
+    "Montag Mittag: Nudeln in Lachs-Lauch-Rahmsoße mit Dill statt One-Pot-Nudeln mit Lachs & Spinat",
+    "Dienstag Mittag: Rinder-Gemüse-Eintopf aus dem Gefrierschrank statt Rinder-Gemüse-Eintopf mit Kartoffeln"
+   ],
+   "add": [
+    {
+     "n": "Kartoffeln",
+     "q": "500 g",
+     "neu": false
+    },
+    {
+     "n": "Karotten",
+     "q": "500 g",
+     "neu": false
+    },
+    {
+     "n": "Dill",
+     "q": "1 Bund, frisch, oder 1 Packung TK",
+     "neu": true
+    },
+    {
+     "n": "Sahne",
+     "q": "2 Becher à 200 g",
+     "neu": false
+    }
+   ],
+   "remove": [
+    {
+     "n": "Sellerie",
+     "q": "1 kleine Knolle, ca. 200 g"
+    },
+    {
+     "n": "Frischkäse",
+     "q": "1 Becher à 200 g, natur"
+    },
+    {
+     "n": "Dosentomaten",
+     "q": "1 Packung à 400 g, Mutti Pelati"
+    },
+    {
+     "n": "Lorbeerblätter",
+     "q": "1 Packung"
+    },
+    {
+     "n": "Spinat",
+     "q": "250 g, TK-Blattspinat"
+    },
+    {
+     "n": "Rindfleisch",
+     "q": "550 g aus Schulter oder Wade, in 2-cm-Würfeln"
+    }
+   ],
+   "url": "https://padderico.github.io/Rezeptesammlung/einkauf/kw53-2026-nachkauf-1227-2258.html",
+   "bring": "https://api.getbring.com/rest/bringrecipes/deeplink?url=https%3A%2F%2Fpadderico.github.io%2FRezeptesammlung%2Feinkauf%2Fkw53-2026-nachkauf-1227-2258.html&source=web&baseQuantity=1&requestedQuantity=1"
   }
  ]
 }
