@@ -62,6 +62,22 @@
   "current": false
  },
  {
+  "slug": "cremige-karotten-frischkaese-nudeln",
+  "first": "KW 53/2026",
+  "title": "Cremige Karotten-Frischkäse-Nudeln",
+  "tags": [
+   "Vegetarisch",
+   "Pasta",
+   "Thermomix",
+   "One-Pot",
+   "Kinderliebling"
+  ],
+  "total": 30,
+  "last": "KW 53/2026",
+  "extra": true,
+  "current": true
+ },
+ {
   "slug": "cremige-lauch-pasta-mit-frischkaese-und-parmesan",
   "first": "KW 48/2026",
   "title": "Cremige Lauch-Pasta mit Frischkäse und Parmesan",
@@ -719,6 +735,39 @@
   "current": false
  },
  {
+  "slug": "nudeln-in-lachs-lauch-rahmsosse-mit-dill",
+  "first": "KW 53/2026",
+  "title": "Nudeln in Lachs-Lauch-Rahmsoße mit Dill",
+  "tags": [
+   "Fisch",
+   "Pasta",
+   "Thermomix",
+   "Varoma",
+   "One-Pot"
+  ],
+  "total": 35,
+  "last": "KW 53/2026",
+  "extra": true,
+  "current": true
+ },
+ {
+  "slug": "one-pot-nudeln-in-tomaten-sahne-sosse-mit-mozzarella",
+  "first": "KW 53/2026",
+  "title": "One-Pot-Nudeln in Tomaten-Sahne-Soße mit Mozzarella",
+  "tags": [
+   "Vegetarisch",
+   "Pasta",
+   "Thermomix",
+   "One-Pot",
+   "Italienisch",
+   "Kinderliebling"
+  ],
+  "total": 35,
+  "last": "KW 53/2026",
+  "extra": true,
+  "current": true
+ },
+ {
   "slug": "one-pot-nudeln-mit-brokkoli-erbsen-und-frischkaese",
   "first": "KW 46/2026",
   "title": "One-Pot-Nudeln mit Brokkoli, Erbsen & Frischkäse",
@@ -732,6 +781,21 @@
   "last": "KW 52/2026",
   "extra": true,
   "current": false
+ },
+ {
+  "slug": "one-pot-nudeln-mit-champignons-in-tomatenrahm",
+  "first": "KW 53/2026",
+  "title": "One-Pot-Nudeln mit Champignons in Tomatenrahm",
+  "tags": [
+   "Vegetarisch",
+   "Pasta",
+   "Thermomix",
+   "One-Pot"
+  ],
+  "total": 35,
+  "last": "KW 53/2026",
+  "extra": true,
+  "current": true
  },
  {
   "slug": "one-pot-nudeln-mit-lachs-und-spinat",
