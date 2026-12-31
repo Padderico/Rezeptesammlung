@@ -168,6 +168,8 @@
     {"key": "Rinderrouladen", "anzeige": "Rinderrouladen", "varianten": ["Rouladen", "Roulade", "Rinderroulade", "Rindsrouladen"]},
     {"key": "Maultaschen", "anzeige": "Maultaschen", "varianten": ["Maultasche", "Gemüse-Maultaschen"]},
     {"key": "Mie-Nudeln", "anzeige": "Mie-Nudeln", "varianten": ["Mienudeln", "Ramen-Nudeln", "Ramennudeln", "Mie-Nudeln (Ramen)"]},
+    {"key": "Kritharaki", "anzeige": "Kritharaki", "varianten": ["Orzo", "Risoni", "Kritharaki (griechische Reisnudeln)"]},
+    {"key": "Couscous", "anzeige": "Couscous", "varianten": ["Kuskus"]},
     {"key": "Apfelsaft", "anzeige": "Apfelsaft", "varianten": ["Apfelsaft naturtrüb"]},
     {"key": "Johannisbeergelee", "anzeige": "Johannisbeergelee", "varianten": ["Johannisbeer-Gelee", "Johannisbeerkonfitüre"]},
     {"key": "Piment", "anzeige": "Piment", "varianten": ["Pimentkörner", "Pimentkorn"]},

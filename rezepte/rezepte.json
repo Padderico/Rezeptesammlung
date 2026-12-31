@@ -24,9 +24,9 @@
    "Kartoffel"
   ],
   "total": 58,
-  "last": "KW 49/2026",
-  "extra": false,
-  "current": false
+  "last": "KW 1/2027",
+  "extra": true,
+  "current": true
  },
  {
   "slug": "brokkoli-kartoffel-cremesuppe",
@@ -41,9 +41,9 @@
    "Einfrieren"
   ],
   "total": 50,
-  "last": "KW 53/2026",
-  "extra": false,
-  "current": false
+  "last": "KW 1/2027",
+  "extra": true,
+  "current": true
  },
  {
   "slug": "brokkoli-nudelauflauf-mit-kaesesosse",
@@ -59,7 +59,7 @@
   "total": 60,
   "last": "KW 53/2026",
   "extra": true,
-  "current": true
+  "current": false
  },
  {
   "slug": "cremige-karotten-frischkaese-nudeln",
@@ -75,7 +75,7 @@
   "total": 30,
   "last": "KW 53/2026",
   "extra": true,
-  "current": true
+  "current": false
  },
  {
   "slug": "cremige-lauch-pasta-mit-frischkaese-und-parmesan",
@@ -105,9 +105,9 @@
    "Einfrieren"
   ],
   "total": 40,
-  "last": "KW 52/2026",
+  "last": "KW 1/2027",
   "extra": false,
-  "current": false
+  "current": true
  },
  {
   "slug": "fantakuchen-vom-blech",
@@ -150,12 +150,13 @@
    "Fisch",
    "Heißluftfritteuse",
    "Thermomix",
-   "Kartoffel"
+   "Kartoffel",
+   "Eisen"
   ],
   "total": 45,
-  "last": "KW 50/2026",
-  "extra": true,
-  "current": false
+  "last": "KW 1/2027",
+  "extra": false,
+  "current": true
  },
  {
   "slug": "fischstaebchen-aus-der-heissluftfritteuse-mit-kartoffelpueree-und-erbsen",
@@ -209,17 +210,15 @@
    "Kartoffel",
    "Pfanne",
    "Ofen",
-   "Heißluftfritteuse",
    "Thermomix",
-   "Vorkochen",
    "Einfrieren",
    "Kinderliebling",
    "Eisen"
   ],
-  "total": 45,
-  "last": "KW 50/2026",
-  "extra": false,
-  "current": false
+  "total": 60,
+  "last": "KW 1/2027",
+  "extra": true,
+  "current": true
  },
  {
   "slug": "frikadellen-aus-der-heissluftfritteuse-mit-kartoffel-karotten-stampf",
@@ -269,6 +268,20 @@
   "current": false
  },
  {
+  "slug": "gemuese-couscous-mit-feta-und-joghurt",
+  "first": "KW 1/2027",
+  "title": "Gemüse-Couscous mit Feta und Joghurt",
+  "tags": [
+   "Vegetarisch",
+   "Thermomix",
+   "Leicht"
+  ],
+  "total": 35,
+  "last": "KW 1/2027",
+  "extra": false,
+  "current": true
+ },
+ {
   "slug": "gemuese-tortellini-suppe",
   "first": "KW 48/2026",
   "title": "Gemüse-Tortellini-Suppe",
@@ -312,7 +325,7 @@
   "total": 35,
   "last": "KW 53/2026",
   "extra": true,
-  "current": true
+  "current": false
  },
  {
   "slug": "griessbrei-mit-apfel-zimt-kompott",
@@ -346,7 +359,7 @@
   "total": 60,
   "last": "KW 53/2026",
   "extra": false,
-  "current": true
+  "current": false
  },
  {
   "slug": "hackfleisch-lauch-suppe-mit-kartoffeln",
@@ -393,6 +406,23 @@
   "total": 40,
   "last": "KW 53/2026",
   "extra": true,
+  "current": false
+ },
+ {
+  "slug": "haehnchen-lauch-risotto-mit-erbsen",
+  "first": "KW 1/2027",
+  "title": "Hähnchen-Lauch-Risotto mit Erbsen",
+  "tags": [
+   "Fleisch",
+   "Thermomix",
+   "Varoma",
+   "One-Pot",
+   "Italienisch",
+   "Eisen"
+  ],
+  "total": 45,
+  "last": "KW 1/2027",
+  "extra": false,
   "current": true
  },
  {
@@ -473,7 +503,7 @@
   "total": 120,
   "last": "KW 53/2026",
   "extra": true,
-  "current": true
+  "current": false
  },
  {
   "slug": "kartoffel-karotten-lauch-suppe",
@@ -491,7 +521,7 @@
   "total": 50,
   "last": "KW 53/2026",
   "extra": false,
-  "current": true
+  "current": false
  },
  {
   "slug": "kartoffel-karotten-puffer-vom-blech-mit-fruehlingsquark",
@@ -541,6 +571,23 @@
   "total": 85,
   "last": "KW 53/2026",
   "extra": true,
+  "current": false
+ },
+ {
+  "slug": "kritharaki-topf-mit-rinderhack-tomaten-und-feta",
+  "first": "KW 1/2027",
+  "title": "Kritharaki-Topf mit Rinderhack, Tomaten und Feta",
+  "tags": [
+   "Fleisch",
+   "Pasta",
+   "Thermomix",
+   "One-Pot",
+   "Eisen",
+   "Kinderliebling"
+  ],
+  "total": 45,
+  "last": "KW 1/2027",
+  "extra": false,
   "current": true
  },
  {
@@ -558,7 +605,7 @@
   "total": 90,
   "last": "KW 53/2026",
   "extra": true,
-  "current": true
+  "current": false
  },
  {
   "slug": "koettbullar-mit-rahmsosse-kartoffelpueree-und-preiselbeeren",
@@ -621,7 +668,7 @@
   "total": 55,
   "last": "KW 53/2026",
   "extra": true,
-  "current": true
+  "current": false
  },
  {
   "slug": "lachsrisotto-mit-erbsen",
@@ -638,7 +685,7 @@
   "total": 45,
   "last": "KW 53/2026",
   "extra": true,
-  "current": true
+  "current": false
  },
  {
   "slug": "lasagne-bolognese",
@@ -655,9 +702,9 @@
    "Einfrieren"
   ],
   "total": 115,
-  "last": "KW 51/2026",
-  "extra": false,
-  "current": false
+  "last": "KW 1/2027",
+  "extra": true,
+  "current": true
  },
  {
   "slug": "maultaschen-pfanne-mit-tomaten-zucchini-und-mozzarella",
@@ -705,7 +752,7 @@
   "total": 35,
   "last": "KW 53/2026",
   "extra": false,
-  "current": true
+  "current": false
  },
  {
   "slug": "mildes-haehnchen-gemuese-curry-mit-reis",
@@ -783,7 +830,7 @@
   "total": 35,
   "last": "KW 53/2026",
   "extra": true,
-  "current": true
+  "current": false
  },
  {
   "slug": "one-pot-nudeln-in-tomaten-sahne-sosse-mit-mozzarella",
@@ -800,7 +847,7 @@
   "total": 35,
   "last": "KW 53/2026",
   "extra": true,
-  "current": true
+  "current": false
  },
  {
   "slug": "one-pot-nudeln-mit-brokkoli-erbsen-und-frischkaese",
@@ -813,9 +860,9 @@
    "One-Pot"
   ],
   "total": 25,
-  "last": "KW 52/2026",
+  "last": "KW 1/2027",
   "extra": true,
-  "current": false
+  "current": true
  },
  {
   "slug": "one-pot-nudeln-mit-champignons-in-tomatenrahm",
@@ -830,7 +877,7 @@
   "total": 35,
   "last": "KW 53/2026",
   "extra": true,
-  "current": true
+  "current": false
  },
  {
   "slug": "one-pot-nudeln-mit-lachs-und-spinat",
@@ -878,9 +925,9 @@
    "Vorkochen"
   ],
   "total": 25,
-  "last": "KW 51/2026",
+  "last": "KW 1/2027",
   "extra": false,
-  "current": false
+  "current": true
  },
  {
   "slug": "penne-mit-lachs-in-tomaten-sahne-sosse-mit-dill",
@@ -897,7 +944,7 @@
   "total": 35,
   "last": "KW 53/2026",
   "extra": false,
-  "current": true
+  "current": false
  },
  {
   "slug": "pfannkuchen-mit-selbst-gemachtem-apfelmus",
@@ -907,14 +954,12 @@
    "Vegetarisch",
    "Thermomix",
    "Kinderliebling",
-   "Leicht",
-   "Vorkochen",
-   "Einfrieren"
+   "Leicht"
   ],
-  "total": 55,
-  "last": "KW 51/2026",
+  "total": 60,
+  "last": "KW 1/2027",
   "extra": false,
-  "current": false
+  "current": true
  },
  {
   "slug": "raclette-mit-pellkartoffeln-gemuese-und-fruehlingsdip",
@@ -925,13 +970,12 @@
    "Thermomix",
    "Varoma",
    "Kartoffel",
-   "Silvester",
-   "Silvester"
+   "Feiertag"
   ],
   "total": 80,
-  "last": "KW 53/2026",
+  "last": "KW 1/2027",
   "extra": false,
-  "current": false
+  "current": true
  },
  {
   "slug": "rahmschnitzel-mit-champignons-aus-dem-ofen-spaetzle-und-erbsen",
@@ -961,7 +1005,7 @@
   "total": 25,
   "last": "KW 53/2026",
   "extra": false,
-  "current": true
+  "current": false
  },
  {
   "slug": "rinder-gemuese-eintopf-mit-kartoffeln",
@@ -1107,7 +1151,7 @@
   "total": 40,
   "last": "KW 53/2026",
   "extra": true,
-  "current": true
+  "current": false
  },
  {
   "slug": "tomatensuppe-mit-feta-broeseln",
@@ -1150,9 +1194,9 @@
    "Varoma"
   ],
   "total": 25,
-  "last": "KW 53/2026",
+  "last": "KW 1/2027",
   "extra": false,
-  "current": false
+  "current": true
  },
  {
   "slug": "zwiebelkuchen-vom-blech-mit-feldsalat",
@@ -1169,7 +1213,7 @@
   "total": 105,
   "last": "KW 53/2026",
   "extra": false,
-  "current": true
+  "current": false
  },
  {
   "slug": "aelplermagronen-mit-apfelmus",
